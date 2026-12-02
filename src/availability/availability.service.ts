@@ -38,7 +38,6 @@ export class AvailabilityService {
     private readonly connection: Connection,
   ) {}
 
-  // todo que al eliminarse una cita, el espacio vuelva a ser disponible
 
   // este metodo deberia crear un dia de espacios disponibles para citas
   async create(createAvailabilityDto: CreateAvailabilityDto) {

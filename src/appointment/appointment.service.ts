@@ -44,7 +44,7 @@ export class AppointmentService {
         newApp,
         user!.fullName,createAppointmentDto.customerID,createAppointmentDto.productID, serviceName.name,
       );
-      this.notificationService.sendPushNotificationToColecction(createAppointmentDto.customerID, 'Nuevo Servicio', 'Nueva cita fueagendada');
+      this.notificationService.sendPushNotificationToColecction(createAppointmentDto.customerID, 'Nuevo Servicio', `Cita nueva para: ${serviceName.name}`);
       return spaceUpdated;
     } catch (error) {
       await this.remove(newApp._id.toString());
