@@ -19,6 +19,7 @@ import { CreateAppByBussDto } from './dto/create_by_buss-appointment.dto';
 import { AuthService } from 'src/auth/auth.service';
 import { BussinessService } from 'src/bussiness/bussiness.service';
 import { User } from 'src/auth/entities/user.entity';
+import { NotificationsService } from 'src/notifications/notifications.service';
 
 @Injectable()
 export class AppointmentService {
@@ -30,6 +31,7 @@ export class AppointmentService {
     private readonly authService: AuthService,
     @Inject(forwardRef(() => BussinessService))
     private readonly bussService: BussinessService,
+    private readonly notificationService: NotificationsService
   ) {}
   // metodo agenda una cita, en el espacio ID seleccionado "AvailabilitySpace". **Si el producto, necesita un tiempo mayor a un solo sloth de tiempo, agenda el siguiente espacio automaticamente si esta disponible, sino, error.
   async create(id: string, createAppointmentDto: CreateAppointmentDto) {
@@ -42,7 +44,7 @@ export class AppointmentService {
         newApp,
         user!.fullName,createAppointmentDto.customerID,createAppointmentDto.productID, serviceName.name,
       );
-      //todo aca deberia enviar la notificacion
+      this.notificationService.sendPushNotificationToColecction(createAppointmentDto.customerID, 'Nuevo Servicio', 'Nueva cita fueagendada');
       return spaceUpdated;
     } catch (error) {
       await this.remove(newApp._id.toString());

@@ -6,6 +6,7 @@ import { Appointment, AppointmentSchema } from './entities/appointment.entity';
 import { AvailabilityModule } from 'src/availability/availability.module';
 import { AuthModule } from 'src/auth/auth.module';
 import { BussinessModule } from 'src/bussiness/bussiness.module';
+import { NotificationsModule } from 'src/notifications/notifications.module';
 
 
 @Module({
@@ -17,7 +18,7 @@ import { BussinessModule } from 'src/bussiness/bussiness.module';
       { name: Appointment.name, schema: AppointmentSchema },
     ]),
     forwardRef(() =>  BussinessModule),
-    AuthModule,
+    AuthModule, NotificationsModule
   ],
   exports: [AppointmentService],
 })
