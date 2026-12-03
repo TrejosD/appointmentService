@@ -101,8 +101,6 @@ export class NotificationsService implements OnModuleInit {
       const response = await getMessaging(
         this.firebaseApp,
       ).sendEachForMulticast(message);
-      console.log('------PUSH NOTIFICATION-----***');
-      console.log(response);
       if (response.failureCount > 0) {
         const failedTokens: string[] = [];
         response.responses.forEach((resp, idx) => {
