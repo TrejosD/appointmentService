@@ -20,6 +20,7 @@ import { AuthService } from 'src/auth/auth.service';
 import { BussinessService } from 'src/bussiness/bussiness.service';
 import { User } from 'src/auth/entities/user.entity';
 import { NotificationsService } from 'src/notifications/notifications.service';
+import { DeleteAppointmentDto } from './dto/delete_appointment.dto';
 
 @Injectable()
 export class AppointmentService {
@@ -166,16 +167,31 @@ export class AppointmentService {
     return appointmentToUpdate;
   }
 
-  // todo listo el metodo, vamos a probar
+  //* este metodo elimina la cita, y libera el espacio, para nuevas citas.
   async remove(id: string) {
-    console.log('Inicio eliminacion de appointment');
     const appointment = await this.appointmentModel.findById(id);
-    console.log('Appointment', appointment);
     if (!appointment) throw new NotFoundException('Appointment not found');
     const ava = await this.availabilityService.findAvaBySlothID(
       appointment.slothID,
     );
     if (!ava) throw new NotFoundException('Availability not found');
+    await this.availabilityService.freeAvailabilitySpace(ava, appointment, id);
+    const { deletedCount } = await this.appointmentModel.deleteOne({ _id: id });
+    if (deletedCount === 0) {
+      throw new NotFoundException(`Appointment with id: ${id} not found`);
+    }
+    return 'Appointment Deleted';
+  }
+
+  //*este metodo usa el dueño de negocio para eliminar una cita
+  async deleteByOwner(id: string, deleteAppointmentDto: DeleteAppointmentDto ) {
+    const appointment = await this.appointmentModel.findById(id);
+    if (!appointment) throw new NotFoundException('Appointment not found');
+    const ava = await this.availabilityService.findAvaBySlothID(
+      appointment.slothID,
+    );
+    if (!ava) throw new NotFoundException('Availability not found');
+    this.notificationService.sendPushCancelationMessage(appointment.customerID, 'Appointment Canceled by Business', 'Appoinment Canceled', deleteAppointmentDto.time, deleteAppointmentDto.service, deleteAppointmentDto.busName, deleteAppointmentDto.info);
     await this.availabilityService.freeAvailabilitySpace(ava, appointment, id);
     const { deletedCount } = await this.appointmentModel.deleteOne({ _id: id });
     if (deletedCount === 0) {
