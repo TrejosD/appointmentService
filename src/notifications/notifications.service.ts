@@ -80,6 +80,56 @@ export class NotificationsService implements OnModuleInit {
         return { success: false, error: error.message };
     }
   }
+  //* este metodo se utiliza para notificar al usuario, cuando un negocio le cancelo la cita.
+  async sendPushCancelationMessage(
+    userId: string, body: string, title: string, time: string, service: string, busName: string, info: string
+  ){
+    const userDevice = await this.userDeviceModel.findOne({userId});
+    if(!userDevice || !userDevice.pushToken.length) return;
+    const tokens = userDevice.pushToken;
+    //creamos el mensaje para FCM
+    const message = {
+      notification: { title, body },
+      data:{
+        type:'cancelation',
+          time: time,
+          busName: busName,
+          info:info,
+          service: service
+      },
+      tokens: tokens,
+    };
+    try {
+      //se envia la notificacion a todos los dispositivos
+      const response = await getMessaging(
+        this.firebaseApp,
+      ).sendEachForMulticast(message);
+      if (response.failureCount > 0) {
+        const failedTokens: string[] = [];
+        response.responses.forEach((resp, idx) => {
+          if (!resp.success) {
+            const error = resp.error;
+            if(
+              error?.code === 'messaging/invalid-registration-token' ||
+              error?.code === 'messaging/registration-token-not-registered'
+            ){
+              failedTokens.push(tokens[idx]);
+            }
+          }
+        });
+        // todo esto deberia eliminar los token invalidos
+        if (failedTokens.length > 0) {
+          await this.userDeviceModel.updateOne(
+            {userId},
+            {$pull:{pushToken: {in: failedTokens}}}
+          );
+        }
+      }
+      return { success: true, response };
+    } catch (error) {
+      if (error instanceof Error) return { success: false, error };
+    }
+  }
 
   // metodo envia una mensajes a una coleccion de tokens
   async sendPushNotificationToColecction(
