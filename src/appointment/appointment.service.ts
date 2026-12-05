@@ -38,6 +38,7 @@ export class AppointmentService {
   async create(id: string, createAppointmentDto: CreateAppointmentDto) {
     const newApp = await this.appointmentModel.create(createAppointmentDto);
     const user = await this.authService.getUserById(createAppointmentDto.customerID);
+    const buss = await this.bussService.findOneById(createAppointmentDto.bussinessID);
     const serviceName = await this.bussService.findProductByID(createAppointmentDto.bussinessID,createAppointmentDto.productID);
     try {
       const spaceUpdated = await this.availabilityService.updateAppointment(
@@ -45,7 +46,7 @@ export class AppointmentService {
         newApp,
         user!.fullName,createAppointmentDto.customerID,createAppointmentDto.productID, serviceName.name,
       );
-      this.notificationService.sendPushNotificationToColecction(createAppointmentDto.customerID, 'Nuevo Servicio', `Cita nueva para: ${serviceName.name}`);
+      this.notificationService.sendPushNotificationToColecction(buss!.userId.toString(), 'Nuevo Servicio', `Cita nueva para: ${serviceName.name}`);
       return spaceUpdated;
     } catch (error) {
       await this.remove(newApp._id.toString());

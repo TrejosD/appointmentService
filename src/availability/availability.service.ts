@@ -22,6 +22,7 @@ import {
   Bussiness,
   BussinessDocument,
 } from 'src/bussiness/entities/bussiness.entity';
+import { AppointmentInfo } from './entities/appointment_info.entity';
 
 @Injectable()
 export class AvailabilityService {
@@ -211,6 +212,7 @@ export class AvailabilityService {
         item.endTime = slothTime;
         item.isAvailable = true;
         item.reservationId = '';
+        item.reservationInfo = new AppointmentInfo();
       });
       ava.markModified('slots');
       await ava?.save({ session });
