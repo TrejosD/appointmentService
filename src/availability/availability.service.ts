@@ -415,6 +415,7 @@ export class AvailabilityService {
     if(blockStart.getTime() === lunchTime.getTime() ){
       const slothNeeded = deadTime / timeSpace;
       const lunchSloths = this.createLunchTimeSpace(blockStart, deadTime,blockEnds,slothNeeded);
+      nowTime.setMinutes(nowTime.getMinutes() + deadTime);
       dayAgenda.push(...lunchSloths);
     } else {
       blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
