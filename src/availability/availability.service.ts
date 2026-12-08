@@ -411,27 +411,12 @@ export class AvailabilityService {
     while (nowTime < endYourneyTime) {
       const blockStart = new Date(nowTime);
       const blockEnds = new Date(nowTime);
+      //* ese metodo crea los sloths necesarios para lunch
     if(blockStart.getTime() === lunchTime.getTime() ){
-      console.log('-----HORAS IGUALES--*-*-*');
-      console.log('-----START--*-*-*');
-      console.log(blockStart);
-      console.log(blockStart.getTime());
-      console.log(blockStart.getHours());
-      console.log(blockStart.getMinutes());
-      console.log('-----LUNCH--*-*-*');
-      console.log(lunchTime);
-      console.log(lunchTime.getTime());
-      console.log(lunchTime.getHours());
-      console.log(lunchTime.getMinutes());
-      blockEnds.setMinutes(blockEnds.getMinutes() + deadTime);
-      dayAgenda.push({
-        startTime: blockStart,
-        endTime: blockEnds,
-        isAvailable: false,
-        reservationID: undefined,
-        breakLabel: breakLabel,
-      });
-    }else{
+      const slothNeeded = deadTime / timeSpace;
+      const lunchSloths = this.createLunchTimeSpace(blockStart, deadTime,blockEnds,slothNeeded);
+      dayAgenda.push(...lunchSloths);
+    } else {
       blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
       dayAgenda.push({
         startTime: blockStart,
@@ -442,6 +427,29 @@ export class AvailabilityService {
     }
       // pasar al siguiente bloque
       nowTime.setMinutes(nowTime.getMinutes() + timeSpace);
+    }
+    return dayAgenda;
+  }
+
+  createLunchTimeSpace( startTime: Date, deadTime: number, blockEnds: Date, slothsNeeded: number){
+    let space: number = 1;
+    const dayAgenda: {
+      startTime: Date;
+      endTime: Date;
+      isAvailable: boolean;
+      reservationID?: string;
+      breakLabel?: string;
+    }[] = [];
+    while(space >= slothsNeeded){
+      dayAgenda.push({
+        startTime: startTime,
+        endTime: blockEnds,
+        isAvailable: false,
+        reservationID: undefined,
+        breakLabel: 'lunch'
+      });
+      startTime.setMinutes(startTime.getMinutes() + deadTime);
+      space++;
     }
     return dayAgenda;
   }
