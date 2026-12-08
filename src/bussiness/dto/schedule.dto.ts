@@ -1,4 +1,5 @@
-import { IsArray, IsNumber, IsPositive, IsString } from "class-validator";
+import { IsArray, IsString } from "class-validator";
+import { LunchDto } from "./create-lunch.dto";
 
 export class ScheduleDto{
     @IsArray()
@@ -7,4 +8,8 @@ export class ScheduleDto{
     startYourney: string;
     @IsString()
     endYourney: string;
+    @ValidateNested()
+      @Type(()=>LunchDto)
+      lunch: LunchDto;
+
 }
