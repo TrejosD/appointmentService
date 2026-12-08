@@ -59,7 +59,6 @@ export class AvailabilityService {
       const existDate = await this.findDatesAlreadyCreated(id, dayDate);
       // si la fecha actual no existe, la creamos
       if (!existDate) await this.createInfoToAvailabilityModel(id, dayDate);
-      //*ESTE
     });
   }
   // metodo revisa los espacios de agenda creados actualmente
@@ -387,7 +386,7 @@ export class AvailabilityService {
     startYourney: string, //number ex: 8 == 8:00 am
     endYourney: string, //number ex 17 == 17:00 / 5:00 pm
     timeSpace: number = 30,
-    breakLabel: string,
+    breakLabel: string = 'lunch',
     breakTime: string,
     breakEnd: string,
   ): {
