@@ -413,6 +413,8 @@ export class AvailabilityService {
       const blockEnds = new Date(nowTime);
     if(blockStart.getHours == lunchTime.getHours && blockStart.getMinutes == lunchTime.getMinutes){
       console.log('-----HORAS IGUALES--*-*-*');
+      console.log(blockStart);
+      console.log(lunchTime);
       blockEnds.setMinutes(blockEnds.getMinutes() + deadTime);
       dayAgenda.push({
         startTime: blockStart,
@@ -421,7 +423,7 @@ export class AvailabilityService {
         reservationID: undefined,
         breakLabel: breakLabel,
       });
-    }
+    }else{
       blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
       dayAgenda.push({
         startTime: blockStart,
@@ -429,6 +431,7 @@ export class AvailabilityService {
         isAvailable: true,
         reservationID: undefined,
       });
+    }
       // pasar al siguiente bloque
       nowTime.setMinutes(nowTime.getMinutes() + timeSpace);
     }
