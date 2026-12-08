@@ -59,6 +59,7 @@ export class AvailabilityService {
       const existDate = await this.findDatesAlreadyCreated(id, dayDate);
       // si la fecha actual no existe, la creamos
       if (!existDate) await this.createInfoToAvailabilityModel(id, dayDate);
+      //*ESTE
     });
   }
   // metodo revisa los espacios de agenda creados actualmente
@@ -75,6 +76,8 @@ export class AvailabilityService {
     const buss = await this.bussinessService.findOneById(id);
     if (buss != null) {
       const schedule = buss?.schedule;
+      //*ACA esta retornando un sloth con un dato, breakLabel que no reconoce
+      //todo modificar el sloth, para incluir los datos del lunch
       const slots = this.createEmptyAgenda(
         dayDate,
         schedule.startYourney,
@@ -251,7 +254,6 @@ export class AvailabilityService {
     return newApp;
   }
   // metodo elimina un espacio de availability.
-  // todo necesito, posiblemente en appointmentModule, que al eliminar una cita, el espacio vuelva a estar disponible.
   async remove(id: string) {
     const { deletedCount } = await this.availabilityModel.deleteOne({
       _id: id,
@@ -400,7 +402,6 @@ export class AvailabilityService {
       endTime: Date;
       isAvailable: boolean;
       reservationID?: string;
-      reservationInfo?: AppointmentInfo;
       breakLabel?: string;
     }[] = [];
     //*aca tomamos las horas y minutos del string, y los convertimos en int, trabajables

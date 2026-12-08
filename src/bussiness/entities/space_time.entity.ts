@@ -27,6 +27,10 @@ export class SpaceTime {
     index: true,
   })
   reservationInfo: AppointmentInfo;
+  @Prop({
+    index:true
+  })
+  breakLabel: string;
 }
 
 export const SpaceTimeSchema = SchemaFactory.createForClass(SpaceTime);
