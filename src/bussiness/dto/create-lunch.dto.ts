@@ -1,7 +1,7 @@
-import { IsArray, IsString } from "class-validator";
+import { IsString } from "class-validator";
 
 export class LunchDto{
-    @IsArray()
+    @IsString()
     breakLabel: string;
     @IsString()
     startBreak: string;
