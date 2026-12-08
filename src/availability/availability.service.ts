@@ -75,8 +75,6 @@ export class AvailabilityService {
     const buss = await this.bussinessService.findOneById(id);
     if (buss != null) {
       const schedule = buss?.schedule;
-      //*ACA esta retornando un sloth con un dato, breakLabel que no reconoce
-      //todo modificar el sloth, para incluir los datos del lunch
       const slots = this.createEmptyAgenda(
         dayDate,
         schedule.startYourney,
@@ -413,7 +411,8 @@ export class AvailabilityService {
     while (nowTime < endYourneyTime) {
       const blockStart = new Date(nowTime);
       const blockEnds = new Date(nowTime);
-    if(blockStart == lunchTime){
+    if(blockStart.getHours == lunchTime.getHours){
+      console.log('-----HORAS IGUALES--*-*-*');
       blockEnds.setMinutes(blockEnds.getMinutes() + deadTime);
       dayAgenda.push({
         startTime: blockStart,
