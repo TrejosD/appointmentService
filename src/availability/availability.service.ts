@@ -80,6 +80,9 @@ export class AvailabilityService {
         schedule.startYourney,
         schedule.endYourney,
         buss.defaultAppointmentTime,
+        schedule.lunch.breakLabel,
+        schedule.lunch.startBreak,
+        schedule.lunch.endBreak,
       );
       const infoNeeded = {
         bussinessID: id,
@@ -359,12 +362,32 @@ export class AvailabilityService {
     // este ternario, si consecutive is true, retorno los slots sino null.
     return consecutive ? slots : null;
   }
+
+  getMinutesSustractionByDates(start: Date, end: Date){
+    const numberStart = start.getTime();
+    const numberEnd = end.getTime();
+    const diff = Math.abs(numberEnd - numberStart);
+    const minutes = diff / (1000 * 60);
+    return minutes;
+  }
+
+  createTimeByString(time: string, today: Date){
+    const [hourString, minuteString] = time.trim().split(':');
+    const hours = parseInt(hourString, 10);
+    const minutes = parseInt(minuteString, 10);
+    const completeTime = new Date(today);
+    completeTime.setHours(hours, minutes, 0,0);
+    return completeTime;
+  }
   // con este metodo creo los sloths vacios basado en el horario del bussiness
   createEmptyAgenda(
     today: Date, //fecha del dia
     startYourney: string, //number ex: 8 == 8:00 am
     endYourney: string, //number ex 17 == 17:00 / 5:00 pm
     timeSpace: number = 30,
+    breakLabel: string,
+    breakTime: string,
+    breakEnd: string,
   ): {
     startTime: Date;
     endTime: Date;
@@ -377,22 +400,29 @@ export class AvailabilityService {
       endTime: Date;
       isAvailable: boolean;
       reservationID?: string;
+      reservationInfo?: AppointmentInfo;
+      breakLabel?: string;
     }[] = [];
     //*aca tomamos las horas y minutos del string, y los convertimos en int, trabajables
-    const [startStringHours, startStringMinutes] = startYourney.trim().split(':');
-    const startHours = parseInt(startStringHours, 10);
-    const startMinutes = parseInt(startStringMinutes, 10);
-    const [endStringHours, endStringMinutes] = endYourney.trim().split(':');
-    const endHours = parseInt(endStringHours, 10);
-    const endMinutes = parseInt(endStringMinutes, 10);
-    const nowTime = new Date(today);
-    nowTime.setHours(startHours, startMinutes, 0, 0);
-    const endYourneyTime = new Date(today);
-    endYourneyTime.setHours(endHours, endMinutes, 0, 0);
-    // interar en bloques de tiempo de 30 minutos
+    const nowTime = this.createTimeByString(startYourney, today);
+    const endYourneyTime = this.createTimeByString(endYourney, today);
+    const lunchTime = this.createTimeByString(breakTime, today);
+    const endLunch = this.createTimeByString(breakEnd, today);
+    const deadTime = this.getMinutesSustractionByDates(lunchTime, endLunch);
+    // interar en bloques de tiempo segun timeSpace minutos
     while (nowTime < endYourneyTime) {
       const blockStart = new Date(nowTime);
       const blockEnds = new Date(nowTime);
+    if(blockStart == lunchTime){
+      blockEnds.setMinutes(blockEnds.getMinutes() + deadTime);
+      dayAgenda.push({
+        startTime: blockStart,
+        endTime: blockEnds,
+        isAvailable: false,
+        reservationID: undefined,
+        breakLabel: breakLabel,
+      });
+    }
       blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
       dayAgenda.push({
         startTime: blockStart,
