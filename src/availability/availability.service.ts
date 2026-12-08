@@ -411,16 +411,18 @@ export class AvailabilityService {
     while (nowTime < endYourneyTime) {
       const blockStart = new Date(nowTime);
       const blockEnds = new Date(nowTime);
-    if(blockStart.getHours === lunchTime.getHours && blockStart.getMinutes === lunchTime.getMinutes){
+    if(blockStart.getTime() === lunchTime.getTime() ){
       console.log('-----HORAS IGUALES--*-*-*');
       console.log('-----START--*-*-*');
       console.log(blockStart);
-      console.log(blockStart.getHours);
-      console.log(blockStart.getMinutes);
+      console.log(blockStart.getTime());
+      console.log(blockStart.getHours());
+      console.log(blockStart.getMinutes());
       console.log('-----LUNCH--*-*-*');
       console.log(lunchTime);
-      console.log(lunchTime.getHours);
-      console.log(lunchTime.getMinutes);
+      console.log(lunchTime.getTime());
+      console.log(lunchTime.getHours());
+      console.log(lunchTime.getMinutes());
       blockEnds.setMinutes(blockEnds.getMinutes() + deadTime);
       dayAgenda.push({
         startTime: blockStart,
