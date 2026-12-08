@@ -1,4 +1,4 @@
-import { IsArray, IsString } from "class-validator";
+import { IsArray, IsString, ValidateNested } from "class-validator";
 import { LunchDto } from "./create-lunch.dto";
 import { Type } from "class-transformer";
 
