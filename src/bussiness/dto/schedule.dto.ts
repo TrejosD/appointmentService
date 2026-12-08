@@ -1,5 +1,6 @@
 import { IsArray, IsString } from "class-validator";
 import { LunchDto } from "./create-lunch.dto";
+import { Type } from "class-transformer";
 
 export class ScheduleDto{
     @IsArray()
