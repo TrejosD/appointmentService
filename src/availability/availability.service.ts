@@ -417,6 +417,7 @@ export class AvailabilityService {
       const lunchSloths = this.createLunchTimeSpace(blockStart, deadTime,blockEnds,slothNeeded);
       nowTime.setMinutes(nowTime.getMinutes() + deadTime);
       dayAgenda.push(...lunchSloths);
+      //*este metodo me genero que los sloths para el lunch no se crearan. del todo. Lo que de momento funciona genial. Espacio vacio para lunch
     } else {
       blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
       dayAgenda.push({
