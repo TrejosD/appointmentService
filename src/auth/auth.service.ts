@@ -37,7 +37,6 @@ export class AuthService {
         token: this.getJwToken({ id: user.id }),
       };
     } catch (error: unknown) {
-      console.log('Propiedades del error', typeof error, error && Object.getOwnPropertyNames(error));
       if(isDuplicatedKeyError(error)){
         throw new BadRequestException(`Mail already exist ${createUserDto.email}`);
       }
