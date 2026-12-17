@@ -37,6 +37,7 @@ export class AuthService {
       };
     } catch (error) {
       console.log('-*******----ERROR--**-*-*');
+      console.log(error);
       if(error instanceof MongoServerError && error.code == 11000 ){
         console.log('MONGO ERROR*-*-*-*-******');
         console.log(error.code);
