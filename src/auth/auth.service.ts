@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { MongoServerError } from 'mongodb';
 import { JwtService } from '@nestjs/jwt';
+import { isDuplicatedKeyError } from './interfaces';
 import { Model } from 'mongoose';
 import { User, UserDocument } from './entities/user.entity';
 import * as bcrypt from 'bcrypt';
@@ -35,23 +36,12 @@ export class AuthService {
         roles: user.roles,
         token: this.getJwToken({ id: user.id }),
       };
-    } catch (error) {
-      console.log('-*******----ERROR--**-*-*');
-      console.log(error);
-      if(error instanceof MongoServerError){
-        console.log('----MONGO AHORA SI-----');
-        console.log(error.code);
-        console.log(error.message);
-      }
-      if(error instanceof MongoServerError && error.code == 11000 ){
-        console.log('MONGO ERROR*-*-*-*-******');
-        console.log(error.code);
+    } catch (error: unknown) {
+      console.log('Propiedades del error', typeof error, error && Object.getOwnPropertyNames(error));
+      if(isDuplicatedKeyError(error)){
         throw new BadRequestException(`Mail already exist ${createUserDto.email}`);
       }
-      if (error instanceof Error) {
-        
-      }
-      console.log(error);
+      throw new InternalServerErrorException('Error inesperado al crear el usuario');
     }
   }
   // metodo revisa si el usuario esta autenticado, y entrega un nuevo token
