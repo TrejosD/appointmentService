@@ -36,7 +36,10 @@ export class AuthService {
         token: this.getJwToken({ id: user.id }),
       };
     } catch (error) {
-      if(error instanceof MongoServerError && error.code === 11000 ){
+      console.log('-*******----ERROR--**-*-*');
+      if(error instanceof MongoServerError && error.code == 11000 ){
+        console.log('MONGO ERROR*-*-*-*-******');
+        console.log(error.code);
         throw new BadRequestException(`Mail already exist ${createUserDto.email}`);
       }
       if (error instanceof Error) {
