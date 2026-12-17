@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { MongoServerError } from 'mongodb';
 import { JwtService } from '@nestjs/jwt';
-import { Model, MongooseError } from 'mongoose';
+import { Model } from 'mongoose';
 import { User, UserDocument } from './entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { LoginUserDto, CreateUserDto } from './dto';
@@ -35,8 +36,7 @@ export class AuthService {
         token: this.getJwToken({ id: user.id }),
       };
     } catch (error) {
-      if(error instanceof MongooseError ){
-        console.log(error.name);
+      if(error instanceof MongoServerError && error.code === 11000 ){
         throw new BadRequestException(`Mail already exist ${createUserDto.email}`);
       }
       if (error instanceof Error) {
