@@ -49,6 +49,11 @@ export class AppointmentController {
     return this.appointmentService.findCustomerInfo(id);
   }
 
+  @Post('/executed/:id')
+  changeAppointmentStatus(@Param('id', ParseMongoIdPipe) id:string){
+    return this.appointmentService.changeAppointmentState(id);
+  }
+
 
   @Get('/user/:id')
   findByUserId(@Param('id', ParseMongoIdPipe) id: string) {
