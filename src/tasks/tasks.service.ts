@@ -29,13 +29,23 @@ export class TasksService {
   }
 
   @Cron('0 4 * * *')
-  async deleteInActiveAppoinments(){
-    this.appointmentService.deleteInActiveAppointments();
+  async deleteInActiveAvailabilitiesAndAppointments(){
+    await this.appointmentService.deleteInActiveAppointments();
+    await this.availabilityService.deleteInActiveAvailabilities();
   }
 
-  @Cron('0 5 * * *')
-  async deleteinActiveAvailabilities(){
-    this.availabilityService.deleteInActiveAvailabilities();
+  @Cron('*/15 * * *')
+  async inActiveEndedAppointments(){
+    try {
+      const result = await this.appointmentService.inActiveEndedAppointments();
+      if(result.modifiedCount > 0){
+        this.logger.log(`Se actualizaron ${result.modifiedCount} citas a inActive`)
+      }
+    } catch (error) {
+      this.logger.log('Error al actualizar citas vencidas', error);
+    }
   }
+
+  //todo cron para modificar avas to inActive
 
 }

@@ -200,6 +200,21 @@ export class AppointmentService {
     }
   } 
 
+  async inActiveEndedAppointments(){
+    //margen de tiempo 15 minutos despues de la cita.
+    const cutoffTime = new Date(Date.now() - 15*60*1000);
+      const app = await this.appointmentModel.updateMany(
+        {
+          status: 'active',
+          startTime: {$lte: cutoffTime},
+        },
+        {
+          $set: {status: 'inActive'},
+        }
+      );
+      return app;
+  }
+
   //*este metodo usa el dueño de negocio para eliminar una cita
   async deleteByOwner(id: string, deleteAppointmentDto: DeleteAppointmentDto ) {
     const appointment = await this.appointmentModel.findById(id);
