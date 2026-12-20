@@ -23,7 +23,7 @@ export class TasksService {
     if (bussinesses == null) {
       this.logger.log('Bussiness No encontrados');
     }
-    bussinesses.forEach((buss) =>
+    bussinesses.every((buss) =>
       this.availabilityService.populateEmptyAgendas(buss.id),
     );
   }
