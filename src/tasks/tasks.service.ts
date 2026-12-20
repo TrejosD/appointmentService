@@ -34,7 +34,7 @@ export class TasksService {
     await this.availabilityService.deleteInActiveAvailabilities();
   }
 
-  @Cron('*/15 * * *')
+  @Cron('*/15 * * * *')
   async inActiveEndedAppointments(){
     try {
       const result = await this.appointmentService.inActiveEndedAppointments();
