@@ -64,6 +64,10 @@ export class BussinessService {
     }
   }
 
+  async findUserIdByBuss(id: string){
+    return await this.bussinessModel.find({_id:id}).select('userId - _id').lean().exec();
+  }
+
   async addExtraBussinesInfo(id: string, extraBussinesInfoDto: ExtraBussinessInfoDto){
     try{
       const bussiness = await this.bussinessModel.findByIdAndUpdate(id, extraBussinesInfoDto);
