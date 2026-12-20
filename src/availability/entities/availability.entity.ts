@@ -13,11 +13,12 @@ export type AvailabilityDocument = HydratedDocument<
 @Schema()
 export class Availability extends Document {
   @Prop({
-    index: true,
+    type: Types.ObjectId, ref: 'Bussiness',
+    required: true,
   })
   bussinessID: string;
   @Prop({
-    index: true,
+    required: true,
   })
   dayDate: Date;
   @Prop({
@@ -25,9 +26,14 @@ export class Availability extends Document {
     index: true,
   })
   slots: SpaceTime[];
+  @Prop({
+    default:'active'
+  })
+  status: string;
 }
 
 export const AvailabilitySchema = SchemaFactory.createForClass(Availability);
+AvailabilitySchema.index({ bussinessID: 1, dayDate: 1 }), {unique: true};
 
 /*el Json de este objeto se deberia ver asi
 

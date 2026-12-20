@@ -63,7 +63,7 @@ export class AvailabilityService {
   }
   // metodo revisa los espacios de agenda creados actualmente
   async findDatesAlreadyCreated(id: string, dayDate: Date): Promise<boolean> {
-    const avas = await this.findAvaByBussID(id);
+    const avas = await this.availabilityModel.find({bussinessID: id}).select('dayDate').lean().exec();
     return avas.some((ava) => {
       const avaDate = this.cleanDate(ava.dayDate);
       const dateToCompare = this.cleanDate(dayDate);
@@ -236,6 +236,19 @@ export class AvailabilityService {
       }
     } finally {
       await session.endSession();
+    }
+  }
+
+  async changeAvailabilityStatus(id:string){
+    const ava = await this.findOne(id);
+    ava!.status = 'inActive';
+    await ava?.save();
+  }
+  //metodo elimina todos los availabilities inactivos
+  async deleteInActiveAvailabilities(){
+    const result = await this.availabilityModel.deleteMany({status: 'inActive'});
+    return {
+      deleted: result.deletedCount,
     }
   }
   // metodo actualiza un espacio de agenda para cita

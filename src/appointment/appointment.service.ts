@@ -170,7 +170,7 @@ export class AppointmentService {
 
   async changeAppointmentState(id: string){
       const app = await this.findOne(id);
-      app!.status = 'unActive';
+      app!.status = 'inActive';
       await app?.save();
   }
 
@@ -189,6 +189,13 @@ export class AppointmentService {
     }
     return 'Appointment Deleted';
   }
+
+  async deleteInActiveAppointments(){
+    const result = await this.appointmentModel.deleteMany({status: 'inActive'});
+    return {
+      deleted: result.deletedCount,
+    }
+  } 
 
   //*este metodo usa el dueño de negocio para eliminar una cita
   async deleteByOwner(id: string, deleteAppointmentDto: DeleteAppointmentDto ) {
