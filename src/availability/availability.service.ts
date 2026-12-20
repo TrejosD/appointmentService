@@ -58,7 +58,11 @@ export class AvailabilityService {
       // revisamos si la fecha "dayDate" actual existe
       const existDate = await this.findDatesAlreadyCreated(id, dayDate);
       // si la fecha actual no existe, la creamos
-      if (!existDate) await this.createInfoToAvailabilityModel(id, dayDate);
+      if (!existDate){
+        const normalizeDate = new Date(dayDate);
+        normalizeDate.setUTCHours(0,0,0,0);
+        await this.createInfoToAvailabilityModel(id, normalizeDate);
+      }
     });
   }
   // metodo revisa los espacios de agenda creados actualmente
@@ -105,7 +109,6 @@ export class AvailabilityService {
     if(!allowedDays || allowedDays.length == 0 ) return [];
     const dateList: Date[] = [];
     const currentDate = new Date(today);
-
     while (dateList.length < daysToGenerate){
       currentDate.setDate(currentDate.getDate() +1);
       const jsDay = currentDate.getDay();
@@ -114,16 +117,19 @@ export class AvailabilityService {
         dateList.push(new Date(currentDate));
       }
     }
-    
     return dateList;
   }
   // metodo escuentra todos los espacios availability para un bussiness
-  async findAvaByBussID(id: string) {
+  async findAvaByBussID(id: string, fromDate?: string) {
+    const startOfDay = fromDate ? new Date(`${fromDate}T00:00:00.000Z`) : new Date( new Date().setUTCHours(0,0,0,0));
+
     const allAvas = await this.availabilityModel
       .find({
         bussinessID: id,
+        status: 'active',
+        dayDate: {$gte: startOfDay}
       })
-      .sort({ dayDate: 1 });
+      .sort({ dayDate: 1 }).exec();
     return allAvas;
   }
 
@@ -381,6 +387,21 @@ export class AvailabilityService {
     const diff = Math.abs(numberEnd - numberStart);
     const minutes = diff / (1000 * 60);
     return minutes;
+  }
+
+  async inActiveEndedAvailabilities(){
+    //margen de tiempo 15 minutos despues de la cita.
+    const cutoffTime = new Date(Date.now() -24*60*60*1000);
+      const avas = await this.availabilityModel.updateMany(
+        {
+          status: 'active',
+          startTime: {$lte: cutoffTime},
+        },
+        {
+          $set: {status: 'inActive'},
+        }
+      );
+      return avas;
   }
 
   createTimeByString(time: string, today: Date){

@@ -23,8 +23,8 @@ export class AvailabilityController {
   }
 
   @Get('/bussiness/:id')
-  findAvailabilityByBussiness(@Param('id', ParseMongoIdPipe) id: string) {
-    return this.availabilityService.findAvaByBussID(id);
+  findAvailabilityByBussiness(@Param('id', ParseMongoIdPipe) id: string, @Body() fromDate: string) {
+    return this.availabilityService.findAvaByBussID(id, fromDate);
   }
 
   @Delete(':id')

@@ -46,6 +46,16 @@ export class TasksService {
     }
   }
 
-  //todo cron para modificar avas to inActive
+  @Cron('0 */12 * * *')
+  async inActiveEndedAvailabilities(){
+    try {
+      const result = await this.availabilityService.inActiveEndedAvailabilities();
+      if(result.modifiedCount > 0){
+        this.logger.log(`Se actualizaron ${result.modifiedCount} availabilities a inActive`)
+      }
+    } catch (error) {
+      this.logger.log('Error al actualizar citas vencidas', error);
+    }
+  }
 
 }

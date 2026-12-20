@@ -33,7 +33,10 @@ export class Availability extends Document {
 }
 
 export const AvailabilitySchema = SchemaFactory.createForClass(Availability);
+//este indice ayuda a buscar mas facilmente los availability por bussId y fecha
 AvailabilitySchema.index({ bussinessID: 1, dayDate: 1 }), {unique: true};
+//este indice ayuda al Cron Job buscar los avas que debe colocar como inactive
+AvailabilitySchema.index({ status: 1, dayDate: 1 });
 
 /*el Json de este objeto se deberia ver asi
 
