@@ -38,10 +38,7 @@ export class AppointmentService {
   async create(id: string, createAppointmentDto: CreateAppointmentDto) {
     const newApp = await this.appointmentModel.create(createAppointmentDto);
     const user = await this.authService.getUserById(createAppointmentDto.customerID);
-    // const buss = await this.bussService.findOneById(createAppointmentDto.bussinessID);
     const userId = await this.bussService.findUserIdByBuss(createAppointmentDto.bussinessID);
-    console.log('**-----ID DEL USUARIO*-----');
-    console.log(userId);
     if(userId == null){
       console.log('*-----USER ID NULLL-*-*-*-***');
     }
@@ -52,7 +49,7 @@ export class AppointmentService {
         newApp,
         user!.fullName,createAppointmentDto.customerID,createAppointmentDto.productID, serviceName.name,
       );
-      this.notificationService.sendPushNotificationToColecction(userId!.id, 'Nuevo Servicio', `Cita nueva para: ${serviceName.name}`);
+      this.notificationService.sendPushNotificationToColecction(userId!.userId.toString(), 'Nuevo Servicio', `Cita nueva para: ${serviceName.name}`);
       return spaceUpdated;
     } catch (error) {
       await this.remove(newApp._id.toString());
