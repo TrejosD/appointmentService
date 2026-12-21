@@ -122,15 +122,18 @@ export class AvailabilityService {
   // metodo escuentra todos los espacios availability para un bussiness
   async findAvaByBussID(id: string, fromDate?: string) {
     const startOfDay = fromDate ? new Date(`${fromDate}T00:00:00.000Z`) : new Date( new Date().setUTCHours(0,0,0,0));
-
-    const allAvas = await this.availabilityModel
-      .find({
-        bussinessID: id,
-        status: 'active',
-        dayDate: {$gte: startOfDay}
-      })
-      .sort({ dayDate: 1 }).exec();
-    return allAvas;
+    try{
+      const allAvas = await this.availabilityModel
+        .find({
+          bussinessID: id,
+          status: 'active',
+          dayDate: {$gte: startOfDay}
+        })
+        .sort({ dayDate: 1 }).exec();
+      return allAvas;
+    }catch(e){
+      console.log(`Availability error`, e);
+    }
   }
 
   getDayMonth = (date: Date): string => { 
