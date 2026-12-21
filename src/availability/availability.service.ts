@@ -122,6 +122,9 @@ export class AvailabilityService {
   // metodo escuentra todos los espacios availability para un bussiness
   async findAvaByBussID(id: string, fromDate?: string) {
     const startOfDay = fromDate ? new Date(`${fromDate}T00:00:00.000Z`) : new Date( new Date().setUTCHours(0,0,0,0));
+    console.log('**-*-*IMPRESION---***-');
+    console.log(startOfDay);
+    console.log(fromDate);
     try{
       const allAvas = await this.availabilityModel
         .find({
@@ -248,6 +251,7 @@ export class AvailabilityService {
     }
   }
 
+  //todo mejorar este metodo, cambiarlo a un update Many
   async changeAvailabilityStatus(id:string){
     const ava = await this.findOne(id);
     ava!.status = 'inActive';
