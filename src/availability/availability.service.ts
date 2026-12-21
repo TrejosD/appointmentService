@@ -109,6 +109,7 @@ export class AvailabilityService {
     if(!allowedDays || allowedDays.length == 0 ) return [];
     const dateList: Date[] = [];
     const currentDate = new Date(today);
+    currentDate.setDate(currentDate.getDate() -1);
     while (dateList.length < daysToGenerate){
       currentDate.setDate(currentDate.getDate() +1);
       const jsDay = currentDate.getDay();
@@ -249,13 +250,6 @@ export class AvailabilityService {
     } finally {
       await session.endSession();
     }
-  }
-
-  //todo mejorar este metodo, cambiarlo a un update Many
-  async changeAvailabilityStatus(id:string){
-    const ava = await this.findOne(id);
-    ava!.status = 'inActive';
-    await ava?.save();
   }
   //metodo elimina todos los availabilities inactivos
   async deleteInActiveAvailabilities(){

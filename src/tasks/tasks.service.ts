@@ -17,7 +17,7 @@ export class TasksService {
     return `This action returns all tasks`;
   }
   
-  @Cron('0 2 * * *')
+  @Cron('0 5 * * *')
   async createNewAgendas() {
     const bussinesses = await this.bussinessService.findAll();
     if (bussinesses == null) {
@@ -30,8 +30,18 @@ export class TasksService {
 
   @Cron('0 4 * * *')
   async deleteInActiveAvailabilitiesAndAppointments(){
-    await this.appointmentService.deleteInActiveAppointments();
-    await this.availabilityService.deleteInActiveAvailabilities();
+    try{
+      const appResult = await this.appointmentService.deleteInActiveAppointments();
+      if(appResult.deleted > 0){
+        this.logger.log(`Se eliminaron ${appResult.deleted} citas inActive`);
+      }
+      const avaResult = await this.availabilityService.deleteInActiveAvailabilities();
+      if(avaResult.deleted > 0){
+        this.logger.log(`Se eliminaton ${avaResult.deleted} availabilities inActive`);
+      }
+    }catch(e){
+      this.logger.log('Error eliminando citas y avas', e);
+    }
   }
 
   @Cron('*/15 * * * *')
