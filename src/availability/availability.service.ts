@@ -121,7 +121,10 @@ export class AvailabilityService {
   }
   // metodo escuentra todos los espacios availability para un bussiness
   async findAvaByBussID(id: string, fromDate?: string) {
-    const startOfDay = fromDate ? new Date(`${fromDate}T00:00:00.000Z`) : new Date( new Date().setUTCHours(0,0,0,0));
+    const startOfDay = fromDate 
+    ? new Date(`${fromDate}T00:00:00.000Z`) 
+    : new Date( new Date().setUTCHours(0,0,0,0));
+    
     console.log('**-*-*IMPRESION---***-');
     console.log(startOfDay);
     console.log(fromDate);
