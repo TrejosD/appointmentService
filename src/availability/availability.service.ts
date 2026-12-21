@@ -211,14 +211,12 @@ export class AvailabilityService {
     appointment: Appointment,
     slothId: string,
   ) {
-    console.log('Inicio freeAvaSpace');
     const session = await this.connection.startSession();
     session.startTransaction();
     try {
       const spacesToFree = ava?.slots.filter(
         (item) => item.reservationId === slothId,
       );
-      console.log('Spaces to free', spacesToFree);
       const buss = await this.bussinessModel.findById(appointment.bussinessID);
       if (!buss) throw new NotFoundException('Bussiness information not found');
       spacesToFree?.forEach((item) => {
@@ -327,11 +325,9 @@ export class AvailabilityService {
     } catch (error) {
       if (error instanceof Error) {
         if (error.name == 'BadRequestException') {
-          console.log('Error fue badRequest');
           throw new BadRequestException(error.message);
         }
         if (error.name == 'NotFoundException') {
-          console.log('Error fue notFound');
           throw new NotFoundException(error.message);
         } else {
           throw new ConflictException(

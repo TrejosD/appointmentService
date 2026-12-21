@@ -171,12 +171,6 @@ export class AppointmentService {
     return appointmentToUpdate;
   }
 
-  async changeAppointmentState(id: string){
-      const app = await this.findOne(id);
-      app!.status = 'inActive';
-      await app?.save();
-  }
-
   //* este metodo elimina la cita, y libera el espacio, para nuevas citas.
   async remove(id: string) {
     const appointment = await this.appointmentModel.findById(id);
