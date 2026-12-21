@@ -125,9 +125,6 @@ export class AvailabilityService {
     ? new Date(`${fromDate}T00:00:00.000Z`) 
     : new Date( new Date().setUTCHours(0,0,0,0));
     
-    console.log('**-*-*IMPRESION---***-');
-    console.log(startOfDay);
-    console.log(fromDate);
     try{
       const allAvas = await this.availabilityModel
         .find({
