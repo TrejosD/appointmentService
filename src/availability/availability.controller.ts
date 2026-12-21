@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Query } from '@nestjs/common';
 import { AvailabilityService } from './availability.service';
 import { ParseMongoIdPipe } from 'src/common/pipes/parse-mongo-id/parse-mongo-id.pipe';
 import { CreateAvailabilityDto } from './dto/create-availability.dto';
@@ -24,7 +24,7 @@ export class AvailabilityController {
 
   @Get('/bussiness/:id')
   findAvailabilityByBussiness(@Param('id', ParseMongoIdPipe) id: string, @Body() fromDate: string) {
-    return this.availabilityService.findAvaByBussID(id, fromDate);
+    return this.availabilityService.findAvaByBussID(id, fromDate['fromDate']);
   }
 
   @Delete(':id')
