@@ -127,7 +127,7 @@ export class AvailabilityService {
     
     console.log('**-*-*IMPRESION---***-');
     console.log(startOfDay);
-    console.log(fromDate?.toString());
+    console.log(fromDate);
     try{
       const allAvas = await this.availabilityModel
         .find({
