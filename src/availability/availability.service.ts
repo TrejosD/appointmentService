@@ -23,6 +23,7 @@ import {
   BussinessDocument,
 } from 'src/bussiness/entities/bussiness.entity';
 import { AppointmentInfo } from './entities/appointment_info.entity';
+import { log } from 'console';
 
 @Injectable()
 export class AvailabilityService {
@@ -441,6 +442,8 @@ export class AvailabilityService {
     if(blockStart.getTime() === lunchTime.getTime() ){
       const slothNeeded = deadTime / timeSpace;
       const lunchSloths = this.createLunchTimeSpace(blockStart, deadTime,blockEnds,slothNeeded);
+      console.log('--*-*LunchSlot');
+      console.log(lunchSloths);
       lunchSloths.every((item)=>{
         console.log(item);
       });
