@@ -23,7 +23,7 @@ import {
   BussinessDocument,
 } from 'src/bussiness/entities/bussiness.entity';
 import { AppointmentInfo } from './entities/appointment_info.entity';
-import { log } from 'console';
+import { log, time } from 'console';
 
 @Injectable()
 export class AvailabilityService {
@@ -431,24 +431,18 @@ export class AvailabilityService {
     const lunchTime = this.createTimeByString(breakTime, today);
     const endLunch = this.createTimeByString(breakEnd, today);
     const deadTime = this.getMinutesSustractionByDates(lunchTime, endLunch);
-    console.log('---*-*-*DEADTIME IMPRESION-*-*-*-');
-    console.log(deadTime);
-    console.log(timeSpace);
     // interar en bloques de tiempo segun timeSpace minutos
     while (nowTime < endYourneyTime) {
       const blockStart = new Date(nowTime);
       const blockEnds = new Date(nowTime);
       //* ese metodo crea los sloths necesarios para lunch
-    if(blockStart.getTime() === lunchTime.getTime() ){
-      const slothNeeded = deadTime / timeSpace;
-      const lunchSloths = this.createLunchTimeSpace(blockStart, deadTime,blockEnds,slothNeeded);
-      console.log('--*-*LunchSlot');
-      console.log(lunchSloths);
-      lunchSloths.every((item)=>{
-        console.log(item);
-      });
+      if(blockStart.getTime() === lunchTime.getTime() ){
+        const slothNeeded = deadTime / timeSpace;
+      const lunchSloths = this.createLunchTimeSpace(blockStart,deadTime,blockEnds,slothNeeded);
       nowTime.setMinutes(nowTime.getMinutes() + deadTime);
       dayAgenda.push(...lunchSloths);
+      //*esta resta se hace, xq se esta quebrando el ciclo de creacion de espacios. Y pasar al siguiente bloque, generaba un salto mas de timepo indebido 
+      nowTime.setMinutes(nowTime.getMinutes() - timeSpace);
       //*este metodo me genero que los sloths para el lunch no se crearan. del todo. Lo que de momento funciona genial. Espacio vacio para lunch
     } else {
       blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
