@@ -19,13 +19,17 @@ export class TasksService {
   
   @Cron('0 5 * * *')
   async createNewAgendas() {
-    const bussinesses = await this.bussinessService.findAll();
-    if (bussinesses == null) {
-      this.logger.log('Bussiness No encontrados');
+    try{
+      const bussinesses = await this.bussinessService.findAll();
+      if (bussinesses == null) {
+        this.logger.log('Bussiness No encontrados');
+      }
+      bussinesses.every((buss) =>
+        this.availabilityService.populateEmptyAgendas(buss.id),
+      );
+    }catch(e){
+      this.logger.log('Error creando nuevas Availabilities para negocios', e);
     }
-    bussinesses.every((buss) =>
-      this.availabilityService.populateEmptyAgendas(buss.id),
-    );
   }
 
   @Cron('0 4 * * *')

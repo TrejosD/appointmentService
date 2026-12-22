@@ -430,6 +430,9 @@ export class AvailabilityService {
     const lunchTime = this.createTimeByString(breakTime, today);
     const endLunch = this.createTimeByString(breakEnd, today);
     const deadTime = this.getMinutesSustractionByDates(lunchTime, endLunch);
+    console.log('---*-*-*DEADTIME IMPRESION-*-*-*-');
+    console.log(deadTime);
+    console.log(timeSpace);
     // interar en bloques de tiempo segun timeSpace minutos
     while (nowTime < endYourneyTime) {
       const blockStart = new Date(nowTime);
