@@ -136,7 +136,7 @@ export class AvailabilityService {
         .sort({ dayDate: 1 }).exec();
       return allAvas;
     }catch(e){
-      console.log(`Availability error`, e);
+      throw new NotFoundException(`Availability error`);
     }
   }
 
@@ -175,23 +175,19 @@ export class AvailabilityService {
       }
       return ava;
     } catch (error) {
-      console.log(error);
       throw new NotFoundException(`Availability not found`);
     }
   }
 
   async findAvaBySlothID(id: string) {
-    console.log('Buscando sloth by Id');
     try {
       if (isValidObjectId(id)) {
         const ava = await this.availabilityModel.findOne({
           'slots._id': id,
         } as any);
-        console.log('Find sloth by ID', ava);
         return ava;
       }
     } catch (error) {
-      console.log(error);
       throw new BadRequestException('Find Ava by sloth id. Didnt success');
     }
   }
@@ -201,10 +197,6 @@ export class AvailabilityService {
     const sloths = ava?.slots.filter((item) => item.reservationId === slothId);
     return sloths;
   }
-  // necesito el avaID = id
-  // bussId = app.busID
-  // startTime = app.startTime
-  // productID = app.productID
 
   async freeAvailabilitySpace(
     ava: Availability,

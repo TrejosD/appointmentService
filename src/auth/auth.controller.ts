@@ -49,7 +49,6 @@ export class AuthController {
     @GetUser('email') userEmail: string,
     @RawHeaders() rawHeaders: string[],
   ) {
-    console.log(request);
     return {
       ok: true,
       message: 'Chupalo',

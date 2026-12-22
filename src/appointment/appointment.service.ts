@@ -40,7 +40,7 @@ export class AppointmentService {
     const user = await this.authService.getUserById(createAppointmentDto.customerID);
     const userId = await this.bussService.findUserIdByBuss(createAppointmentDto.bussinessID);
     if(userId == null){
-      console.log('*-----USER ID NULLL-*-*-*-***');
+      throw new NotFoundException('UserId not found for business', createAppointmentDto.bussinessID);
     }
     const serviceName = await this.bussService.findProductByID(createAppointmentDto.bussinessID,createAppointmentDto.productID);
     try {
@@ -106,22 +106,13 @@ export class AppointmentService {
     let user: User | null = null;
     try{
       const app = await this.appointmentModel.findById(id);
-      console.log(app);
     if(app != null){
-      console.log(app.customerID);
       user = await this.authService.getUserById(app.customerID);
-      console.log(user);
     }
-
       const fullName = user!.fullName;
       const userId = user!._id.toString();
       const productId = app?.productID;
-      console.log(
-          {fullName, userId, productId}
-      );
       return {fullName, userId, productId};
-
-    
     }catch (e){
       throw new NotFoundException(`User not found: ${e}`)
     }
@@ -209,6 +200,7 @@ export class AppointmentService {
       return app;
   }
 
+
   //*este metodo usa el dueño de negocio para eliminar una cita
   async deleteByOwner(id: string, deleteAppointmentDto: DeleteAppointmentDto ) {
     const appointment = await this.appointmentModel.findById(id);
@@ -227,8 +219,8 @@ export class AppointmentService {
   }
 
   async updateEndTime(id: string, time: Date) {
-    const app = await this.findOne(id);
-    app!.endTime = time;
-    await app?.save();
+    const app = await this.appointmentModel.updateOne({_id:id},{$set: {endTime: time}});
+    return app.modifiedCount;
   }
 }
+

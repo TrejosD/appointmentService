@@ -50,7 +50,6 @@ export class NotificationsService implements OnModuleInit {
           privateKey: privateKey,
         }),
       });
-      console.log('FireBase Admin SDK inicializado correctamente');
     } else {
       this.firebaseApp = getApps()[0];
     }

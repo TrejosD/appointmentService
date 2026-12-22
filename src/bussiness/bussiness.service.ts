@@ -35,8 +35,7 @@ export class BussinessService {
       return bussiness;
     } catch (error) {
       if (error instanceof Error) {
-        console.log(error);
-        throw new BadRequestException(`Something wrong happend - Check logs`);
+        throw new BadRequestException(`Something wrong happend - Check logs`, error.message);
       }
     }
   }
@@ -113,8 +112,7 @@ export class BussinessService {
       return bussiness;
     } catch (error) {
       if (error instanceof Error) {
-        console.log(error);
-        throw new BadRequestException(`Item could not be updated - Check logs`);
+        throw new BadRequestException(`Item could not be updated - Check logs`, error.message);
       }
     }
   }
