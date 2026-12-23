@@ -21,6 +21,7 @@ export class TasksService {
   async createNewAgendas() {
     try{
       const bussinesses = await this.bussinessService.findAll();
+      this.logger.log(`Encontrados ${bussinesses.length} BUSINESS`);
       if (bussinesses == null) {
         this.logger.log('Bussiness No encontrados');
       }
