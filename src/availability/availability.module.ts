@@ -12,6 +12,8 @@ import {
   Bussiness,
   BussinessSchema,
 } from 'src/bussiness/entities/bussiness.entity';
+import { SpaceTime } from 'src/bussiness/entities';
+import { SpaceTimeSchema } from 'src/bussiness/entities/space_time.entity';
 
 @Module({
   controllers: [AvailabilityController],
@@ -22,6 +24,7 @@ import {
     MongooseModule.forFeature([
       { name: Availability.name, schema: AvailabilitySchema },
       { name: Bussiness.name, schema: BussinessSchema },
+      { name: SpaceTime.name, schema: SpaceTimeSchema },
     ]),
   ],
   exports: [AvailabilityService],
