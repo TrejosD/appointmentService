@@ -53,8 +53,8 @@ export class TasksService {
   async inActiveEndedAppointments(){
     try {
       const result = await this.appointmentService.inActiveEndedAppointments();
-      if(result.modifiedCount > 0){
-        this.logger.log(`Se actualizaron ${result.modifiedCount} citas a inActive`)
+      if(result){
+        this.logger.log(`Se actualizaron citas a inActive`)
       }
     } catch (error) {
       this.logger.log('Error al actualizar citas vencidas', error);

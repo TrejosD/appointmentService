@@ -130,6 +130,56 @@ export class NotificationsService implements OnModuleInit {
     }
   }
 
+  async sendRateServiceNotification(
+    userId: string, body: string, title: string, serviceName: string, busName: string, busId: string, appointmentId: string
+  ){
+    const userDevice = await this.userDeviceModel.findOne({userId});
+    if(!userDevice || !userDevice.pushToken.length) return;
+    const tokens = userDevice.pushToken;
+    //creamos el mensaje para FCM
+    const message = {
+      notification: { title, body },
+      data:{
+        type:'rate_service',
+          appointmentId: appointmentId,
+          busName: busName,
+          busId:busId,
+          serviceName: serviceName
+      },
+      tokens: tokens,
+    };
+    try {
+      //se envia la notificacion a todos los dispositivos
+      const response = await getMessaging(
+        this.firebaseApp,
+      ).sendEachForMulticast(message);
+      if (response.failureCount > 0) {
+        const failedTokens: string[] = [];
+        response.responses.forEach((resp, idx) => {
+          if (!resp.success) {
+            const error = resp.error;
+            if(
+              error?.code === 'messaging/invalid-registration-token' ||
+              error?.code === 'messaging/registration-token-not-registered'
+            ){
+              failedTokens.push(tokens[idx]);
+            }
+          }
+        });
+        // todo esto deberia eliminar los token invalidos
+        if (failedTokens.length > 0) {
+          await this.userDeviceModel.updateOne(
+            {userId},
+            {$pull:{pushToken: {in: failedTokens}}}
+          );
+        }
+      }
+      return { success: true, response };
+    } catch (error) {
+      if (error instanceof Error) return { success: false, error };
+    }
+  }
+
   // metodo envia una mensajes a una coleccion de tokens
   async sendPushNotificationToColecction(
     userId: string,

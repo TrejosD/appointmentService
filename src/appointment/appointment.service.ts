@@ -194,17 +194,20 @@ export class AppointmentService {
 
   async inActiveEndedAppointments(){
     //margen de tiempo 15 minutos despues de la cita.
-    const cutoffTime = new Date(Date.now() - 15*60*1000);
-      const app = await this.appointmentModel.updateMany(
-        {
-          status: 'active',
-          startTime: {$lte: cutoffTime},
-        },
-        {
-          $set: {status: 'inActive'},
-        }
-      );
-      return app;
+    const cutoffTime = new Date(Date.now() - 20*60*1000);
+    const appsToInActive =  await this.appointmentModel.find({
+      status: 'active',
+      startTime : {$lt: cutoffTime},
+    }).lean();
+    if(appsToInActive.length === 0) return;
+    const ids = appsToInActive.map((app)=> app._id);
+
+    await this.appointmentModel.updateMany({_id: {$in: ids}}, {$set: {status: 'inActive'}},);
+    //todo el slothId, puedo obtener el serviceName
+    const results = await Promise.allSettled(appsToInActive.map((app)=>
+    this.notificationService.sendRateServiceNotification(app.customerID,'Cual fue tu experiencia de servicio', 'Gracias por visitarnos', 'service','negocio',app.bussinessID,app._id.toString()),
+  ));
+      return results;
   }
 
 
