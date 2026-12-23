@@ -24,8 +24,8 @@ export class BussinessService {
     @InjectModel(Bussiness.name)
     private readonly bussinessModel: Model<BussinessDocument>,
     @InjectModel(Product.name)
-    @InjectModel(Follower.name)
     private readonly productModel:Model<ProductDocument>,
+    @InjectModel(Follower.name)
     private readonly followerModel: Model<FollowerDocument>,
     @Inject(forwardRef(() => AvailabilityService))
     private readonly availabilityService: AvailabilityService
