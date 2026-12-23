@@ -36,22 +36,29 @@ export class AppointmentService {
   ) {}
   // metodo agenda una cita, en el espacio ID seleccionado "AvailabilitySpace". **Si el producto, necesita un tiempo mayor a un solo sloth de tiempo, agenda el siguiente espacio automaticamente si esta disponible, sino, error.
   async create(id: string, createAppointmentDto: CreateAppointmentDto) {
+    //primero se crea la cita
     const newApp = await this.appointmentModel.create(createAppointmentDto);
     const user = await this.authService.getUserById(createAppointmentDto.customerID);
-    const userId = await this.bussService.findUserIdByBuss(createAppointmentDto.bussinessID);
-    if(userId == null){
+    const bussUserId = await this.bussService.findUserIdByBuss(createAppointmentDto.bussinessID);
+    if(bussUserId == null){
       throw new NotFoundException('UserId not found for business', createAppointmentDto.bussinessID);
     }
-    const serviceName = await this.bussService.findProductByID(createAppointmentDto.bussinessID,createAppointmentDto.productID);
+    const serviceName = await this.bussService.findProductByID(createAppointmentDto.productID);
+    if(serviceName!){
+      console.log('Product not Found');
+    }
     try {
+      //2 se edita el espacio de Availability
       const spaceUpdated = await this.availabilityService.updateAppointment(
         id,
         newApp,
-        user!.fullName,createAppointmentDto.customerID,createAppointmentDto.productID, serviceName.name,
+        user!.fullName,createAppointmentDto.customerID,createAppointmentDto.productID, serviceName!.name, createAppointmentDto.slothID
       );
-      this.notificationService.sendPushNotificationToColecction(userId!.userId.toString(), 'Nuevo Servicio', `Cita nueva para: ${serviceName.name}`);
+      //3 si todo sale bien, se envia la notificacion.
+      this.notificationService.sendPushNotificationToColecction(bussUserId!.userId.toString(), 'Nuevo Servicio', `Cita nueva para: ${serviceName!.name}`);
       return spaceUpdated;
     } catch (error) {
+      //*de tener error se elimina la cita.
       await this.remove(newApp._id.toString());
       if (error instanceof Error) {
         if (error.name == 'BadRequestException') {

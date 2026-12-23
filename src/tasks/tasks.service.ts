@@ -17,7 +17,7 @@ export class TasksService {
     return `This action returns all tasks`;
   }
   
-  @Cron('0 5 * * *')
+  @Cron('0 6 * * *')
   async createNewAgendas() {
     try{
       const bussinesses = await this.bussinessService.findAll();

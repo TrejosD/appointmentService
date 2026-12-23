@@ -16,13 +16,16 @@ import {
   ExtraBussinessInfoDto,
 } from './dto';
 import { AvailabilityService } from 'src/availability/availability.service';
+import { Product, ProductDocument } from './entities/product.entity';
 
 @Injectable()
 export class BussinessService {
   constructor(
     @InjectModel(Bussiness.name)
     private readonly bussinessModel: Model<BussinessDocument>,
+    @InjectModel(Product.name)
     @InjectModel(Follower.name)
+    private readonly productModel:Model<ProductDocument>,
     private readonly followerModel: Model<FollowerDocument>,
     @Inject(forwardRef(() => AvailabilityService))
     private readonly availabilityService: AvailabilityService
@@ -51,6 +54,16 @@ export class BussinessService {
       return bussiness;
     } catch (e) {
       throw new NotFoundException(`Bussiness not found for id: ${e}`);
+    }
+  }
+
+  async getAppointmentTimeByBusiness(id: string){
+    try{
+    return await this.bussinessModel.findById(id).select('defaultAppointmentTime').lean().exec();
+    }catch(e){
+      if(e instanceof Error){
+        throw new NotFoundException('Business not found',e);
+      }
     }
   }
 
@@ -132,19 +145,15 @@ export class BussinessService {
   }
 
   // buscar un producto en un bussiness
-  async findProductByID(id: string, productId: string) {
-    const buss = await this.findOneById(id);
-    if(!buss){
-      throw new NotFoundException('Bussiness not found');
+  async findProductByID(productId: string) {
+    try{
+      return await this.productModel.findById(productId);
+    }catch(e){
+      if(e instanceof Error){
+        throw new NotFoundException(`Product not found for id: ${productId}`,e);
+      }
     }
-    const product = buss.products.find(
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string
-      (item) => item._id!.toString() === productId,
-    );
-    if(!product){
-      throw new NotFoundException('Product not found');
-    }
-    return product;
+    
   }
 
   // metodo retorna los bussiness, cercanos a 5km de distancia. Debo ingresar la lng *longitud y lat *latitud del customer

@@ -3,7 +3,7 @@ import { HydratedDocument, ObjectId, Types } from 'mongoose';
 import { AppointmentInfo } from 'src/availability/entities/appointment_info.entity';
 // revisar los cambios se elemino el serviceDate. Esta info estaria ahora en appointment
 
-export type SpaceTimeDocument = HydratedDocument<SpaceTime,{reservationInfo: Types.DocumentArray<AppointmentInfo>}>;
+export type SpaceTimeDocument = HydratedDocument<SpaceTime>;
 @Schema()
 export class SpaceTime {
   _id?: ObjectId;

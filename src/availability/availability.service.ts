@@ -16,7 +16,7 @@ import { Model, Connection, isValidObjectId } from 'mongoose';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { BussinessService } from 'src/bussiness/bussiness.service';
 import { Appointment } from 'src/appointment/entities/appointment.entity';
-import { SpaceTime } from 'src/bussiness/entities/space_time.entity';
+import { SpaceTime, SpaceTimeDocument } from 'src/bussiness/entities/space_time.entity';
 import { AppointmentService } from 'src/appointment/appointment.service';
 import {
   Bussiness,
@@ -28,6 +28,8 @@ import { log, time } from 'console';
 @Injectable()
 export class AvailabilityService {
   constructor(
+    @InjectModel(SpaceTime.name)
+    private readonly spaceTimeModel: Model<SpaceTimeDocument>,
     @InjectModel(Availability.name)
     private readonly availabilityModel: Model<AvailabilityDocument>,
     @InjectModel(Bussiness.name)
@@ -249,16 +251,20 @@ export class AvailabilityService {
       deleted: result.deletedCount,
     }
   }
+
+  /*
+  1- reviso si necesito mas de un sloth.
+  2- si solo necesito 1 busco el sloth necesario y edito, 
+  3- si necesito mas de un sloth, busco el siguiente y debo editar los necesarios.
+   */ 
   // metodo actualiza un espacio de agenda para cita
-  async updateAppointment(id: string, appointment: Appointment, fullName: string, userId: string, productId: string, serviceName: string) {
+  async updateAppointment(id: string, appointment: Appointment, fullName: string, userId: string, productId: string, serviceName: string, slothId: string) {
+    //* el AppointmentDto, tiene el slothId.
+    //todo, puedo buscar el producto por id, redusco la necesidan de datos, y DB funciona mas rapido
     const product = await this.bussinessService.findProductByID(
-      appointment.bussinessID,
       appointment.productID,
     );
-    if (!product) {
-      throw new NotFoundException(`Product not found`);
-    }
-    const newApp = await this.updateAgendaSpace(appointment, product.time, id, fullName, userId, productId, serviceName);
+    const newApp = await this.updateAgendaSpace(appointment, product!.time, id, fullName, userId, productId, serviceName, slothId);
     return newApp;
   }
   // metodo elimina un espacio de availability.
@@ -272,11 +278,11 @@ export class AvailabilityService {
     return `Removed - true`;
   }
   // metodo selecciona el espacios availability y lo convierte en un appointment. Tomando los espacios necesarios de acuerdo al tiempo.
-  async updateAgendaSpace(appointment: Appointment, time: number, id: string, fullName: string, userId: string, productId: string, serviceName: string) {
+  async updateAgendaSpace(appointment: Appointment, time: number, id: string, fullName: string, userId: string, productId: string, serviceName: string, slothID: string) {
     const session = await this.connection.startSession();
     session.startTransaction();
     try {
-      const buss = await this.bussinessService.findOneById(
+      const buss = await this.bussinessService.getAppointmentTimeByBusiness(
         appointment.bussinessID,
       );
       const ava = await this.findOne(id);
@@ -293,12 +299,14 @@ export class AvailabilityService {
       if (blocksNeeded <= 1) {
         blocksNeeded = 1;
       }
+      //todo este metodo puede mejorar mas, sin buscar por toda la agenda, podria buscar solamente el sloth por el startTIme && update spacio.
       const spaceTime = this.getConsecutiveSlots(
         slots,
         startTime,
         blocksNeeded,
       );
-      spaceTime?.forEach((item) => {
+      //*cambiar por every
+      spaceTime?.every((item) => {
         const startTime = new Date(appointment.startTime).getTime();
         item.isAvailable = false;
         item.endTime = new Date(startTime + neededTime * 60000);
@@ -313,7 +321,6 @@ export class AvailabilityService {
         appointment._id.toString(),
         appEndTime,
       );
-    
       return spaceTime;
     } catch (error) {
       if (error instanceof Error) {
@@ -332,6 +339,16 @@ export class AvailabilityService {
       await session.endSession();
     }
   }
+  //*con este metodo, obtengo el espacio de cita que se va a agendar.
+  async getSlothById(slothId: string){
+    try {
+      return this.spaceTimeModel.findOne({'slots._id': slothId});
+    } catch (error) {
+      if(error instanceof Error){
+        throw new NotFoundException('Space Time not found',error);
+      }
+    }
+  }
   // este metodo, retorna una lista con los espacios para cita, de acuerdo al tiempo del producto
   getConsecutiveSlots(
     agenda: SpaceTime[],
@@ -348,7 +365,9 @@ export class AvailabilityService {
     // creo una lista nueva con los espacios necesarios para la cita
     const slots = agenda.slice(startIndex, startIndex + Math.ceil(blocksNeeded));
     // si no tenemos los espacios necesarios. null
-    if (slots.length < blocksNeeded) return null;
+    if (slots.length < blocksNeeded) {
+      throw new ConflictException('Not enought space for service');
+    }
    
     const consecutive = slots.every((slot, index) => {
       // esto debe darnos BadRequest, cuando apartir de segun espacio No esta disponible.
@@ -379,13 +398,13 @@ export class AvailabilityService {
     return minutes;
   }
 
+  //se inActiva cada Availability, pasadas 24hrs de su dia.
   async inActiveEndedAvailabilities(){
-    //margen de tiempo 15 minutos despues de la cita.
-    const cutoffTime = new Date(Date.now() -24*60*60*1000);
+    const cutoffTime = new Date(Date.now() -24 * 60 * 60 * 1000);
       const avas = await this.availabilityModel.updateMany(
         {
           status: 'active',
-          startTime: {$lte: cutoffTime},
+          dayDate: {$lte: cutoffTime},
         },
         {
           $set: {status: 'inActive'},
