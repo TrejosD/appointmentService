@@ -417,7 +417,12 @@ export class AvailabilityService {
   }
 
   updateDayDate(time: Date, today: Date){
-    return new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDay(), time.getUTCHours(), time.getUTCMinutes()));
+    console.log('----*-*-IMPRESION UPDATEDAY');
+    console.log(time);
+    console.log(today);
+    const newDate = new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDay(), time.getUTCHours(), time.getUTCMinutes()));
+    console.log(newDate);
+    return newDate;
   }
 
   // con este metodo creo los sloths vacios basado en el horario del bussiness
