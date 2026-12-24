@@ -109,8 +109,6 @@ export class AvailabilityService {
   // metodo crea una lista de fechas basado en hoy, los dias que le indiquemos adelante.
   //*aca vamos a crear solo los dias, de acuerdo a el horario seleccionado
   createDayList(today: Date, allowedDays : number[], daysToGenerate: number = 10 ): Date[] {
-    console.log('--*-*INICIO CREATE DATES-*----');
-    console.log(today);
     if(!allowedDays || allowedDays.length == 0 ) return [];
     const dateList: Date[] = [];
     const currentDate = new Date(today);
@@ -124,8 +122,6 @@ export class AvailabilityService {
       }
       currentDate.setDate(currentDate.getDate() +1);
     }
-    console.log(dateList.length);
-    console.log(dateList);
     return dateList;
   }
   // metodo escuentra todos los espacios availability para un bussiness
@@ -417,11 +413,7 @@ export class AvailabilityService {
   }
 
   updateDayDate(time: Date, today: Date){
-    console.log('----*-*-IMPRESION UPDATEDAY');
-    console.log(time);
-    console.log(today);
-    const newDate = new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDay(), time.getUTCHours(), time.getUTCMinutes()));
-    console.log(newDate);
+    const newDate = new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate(), time.getUTCHours(), time.getUTCMinutes()));
     return newDate;
   }
 
@@ -450,14 +442,11 @@ export class AvailabilityService {
       breakLabel?: string;
     }[] = [];
 //*aca tomamos los tiempos de schedule y les cambiamos la fecha
-console.log('--IMPRESSION CREACION SLOTHS');
-console.log(today);
     const startYourneyTime = this.updateDayDate(startYourney, today);
     const endYourneyTime = this.updateDayDate(endYourney, today);
     const breakStart = this.updateDayDate(breakTime, today);
     const breakEndTime = this.updateDayDate(breakEnd, today);
     const deadTime = this.getMinutesSustractionByDates(breakStart, breakEndTime);
-    console.log(startYourneyTime);
     // interar en bloques de tiempo segun timeSpace minutos
     while (startYourneyTime < endYourneyTime) {
       const blockStart = new Date(startYourneyTime);
