@@ -145,9 +145,14 @@ export class BussinessService {
   }
 
   // buscar un producto en un bussiness
-  async findProductByID(productId: string) {
+  async findProductByID(busId: string, productId: string) {
     try{
-      return await this.productModel.findById(productId);
+      const buss = await this.findOneById(busId);
+      if(!buss){
+        throw new NotFoundException('Business not Found');
+      }
+      const produc = buss.products.find((item)=> item._id!.toString() === productId);
+      return produc;
     }catch(e){
       if(e instanceof Error){
         throw new NotFoundException(`Product not found for id: ${productId}`,e);

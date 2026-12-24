@@ -261,7 +261,7 @@ export class AvailabilityService {
   async updateAppointment(id: string, appointment: Appointment, fullName: string, userId: string, productId: string, serviceName: string, slothId: string) {
     //* el AppointmentDto, tiene el slothId.
     //todo, puedo buscar el producto por id, redusco la necesidan de datos, y DB funciona mas rapido
-    const product = await this.bussinessService.findProductByID(
+    const product = await this.bussinessService.findProductByID( appointment.bussinessID,
       appointment.productID,
     );
     const newApp = await this.updateAgendaSpace(appointment, product!.time, id, fullName, userId, productId, serviceName, slothId);

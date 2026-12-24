@@ -45,7 +45,7 @@ export class AppointmentService {
     if(bussUserId == null){
       throw new NotFoundException('UserId not found for business', createAppointmentDto.bussinessID);
     }
-    const serviceName = await this.bussService.findProductByID(createAppointmentDto.productID);
+    const serviceName = await this.bussService.findProductByID(createAppointmentDto.bussinessID,createAppointmentDto.productID);
     console.log(serviceName?.name);
     if(serviceName!){
       console.log('Product not Found');
