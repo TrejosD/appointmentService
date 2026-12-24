@@ -411,23 +411,20 @@ export class AvailabilityService {
       return avas;
   }
 
-  createTimeByString(time: string, today: Date){
-    const [hourString, minuteString] = time.trim().split(':');
-    const hours = parseInt(hourString, 10);
-    const minutes = parseInt(minuteString, 10);
-    const completeTime = new Date(today);
-    completeTime.setHours(hours, minutes, 0,0);
-    return completeTime;
+  updateDayDate(time: Date, today: Date){
+    return new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDay(), time.getUTCHours(), time.getUTCMinutes()));
   }
+
   // con este metodo creo los sloths vacios basado en el horario del bussiness
+  //*la fecha del dia es necesaria para tambien buscar los sloths por su fecha del dia.
   createEmptyAgenda(
     today: Date, //fecha del dia
-    startYourney: string, //number ex: 8 == 8:00 am
-    endYourney: string, //number ex 17 == 17:00 / 5:00 pm
+    startYourney: Date, //dato Date
+    endYourney: Date, //dato Date no necesita parsear
     timeSpace: number = 30,
     breakLabel: string = 'lunch',
-    breakTime: string,
-    breakEnd: string,
+    breakTime: Date,
+    breakEnd: Date,
   ): {
     startTime: Date;
     endTime: Date;
@@ -442,24 +439,24 @@ export class AvailabilityService {
       reservationID?: string;
       breakLabel?: string;
     }[] = [];
-    //*aca tomamos las horas y minutos del string, y los convertimos en int, trabajables
-    const nowTime = this.createTimeByString(startYourney, today);
-    const endYourneyTime = this.createTimeByString(endYourney, today);
-    const lunchTime = this.createTimeByString(breakTime, today);
-    const endLunch = this.createTimeByString(breakEnd, today);
-    const deadTime = this.getMinutesSustractionByDates(lunchTime, endLunch);
+//*aca tomamos los tiempos de schedule y les cambiamos la fecha
+    const startYourneyTime = this.updateDayDate(startYourney, today);
+    const endYourneyTime = this.updateDayDate(endYourney, today);
+    const breakStart = this.updateDayDate(breakTime, today);
+    const breakEndTime = this.updateDayDate(breakEnd, today);
+    const deadTime = this.getMinutesSustractionByDates(breakStart, breakEndTime);
     // interar en bloques de tiempo segun timeSpace minutos
-    while (nowTime < endYourneyTime) {
-      const blockStart = new Date(nowTime);
-      const blockEnds = new Date(nowTime);
+    while (startYourneyTime < endYourneyTime) {
+      const blockStart = new Date(startYourneyTime);
+      const blockEnds = new Date(startYourneyTime);
       //* ese metodo crea los sloths necesarios para lunch
-      if(blockStart.getTime() === lunchTime.getTime() ){
+      if(blockStart.getTime() === breakStart.getTime() ){
         const slothNeeded = deadTime / timeSpace;
       const lunchSloths = this.createLunchTimeSpace(blockStart,deadTime,blockEnds,slothNeeded);
-      nowTime.setMinutes(nowTime.getMinutes() + deadTime);
+      startYourneyTime.setMinutes(startYourneyTime.getMinutes() + deadTime);
       dayAgenda.push(...lunchSloths);
       //*esta resta se hace, xq se esta quebrando el ciclo de creacion de espacios. Y pasar al siguiente bloque, generaba un salto mas de timepo indebido 
-      nowTime.setMinutes(nowTime.getMinutes() - timeSpace);
+      startYourneyTime.setMinutes(startYourneyTime.getMinutes() - timeSpace);
       //*este metodo me genero que los sloths para el lunch no se crearan. del todo. Lo que de momento funciona genial. Espacio vacio para lunch
     } else {
       blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
@@ -471,7 +468,7 @@ export class AvailabilityService {
       });
     }
       // pasar al siguiente bloque
-      nowTime.setMinutes(nowTime.getMinutes() + timeSpace);
+      startYourneyTime.setMinutes(startYourneyTime.getMinutes() + timeSpace);
     }
     return dayAgenda;
   }

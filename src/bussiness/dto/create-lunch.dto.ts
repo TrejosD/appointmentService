@@ -4,8 +4,8 @@ export class LunchDto{
     @IsString()
     breakLabel: string;
     @IsString()
-    startBreak: string;
+    startBreak: Date;
     @IsString()
-    endBreak: string;
+    endBreak: Date;
     
 }

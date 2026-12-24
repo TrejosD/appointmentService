@@ -9,11 +9,11 @@ export class LunchEntity {
     @Prop({
         index: true,
     })
-    startBreak: string;
+    startBreak: Date;
     @Prop({
         index: true,
     })
-    endBreak: string;
+    endBreak: Date;
 }
 
 export const LunchSchema = SchemaFactory.createForClass(LunchEntity);

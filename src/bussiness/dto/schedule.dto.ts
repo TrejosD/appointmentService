@@ -6,9 +6,9 @@ export class ScheduleDto{
     @IsArray()
     days: number[];
     @IsString()
-    startYourney: string;
+    startYourney: Date;
     @IsString()
-    endYourney: string;
+    endYourney: Date;
     @ValidateNested()
       @Type(()=>LunchDto)
       lunch: LunchDto;

@@ -15,11 +15,11 @@ export class Schedule {
   @Prop({
     index: true,
   })
-  startYourney: string;
+  startYourney: Date;
   @Prop({
     index: true,
   })
-  endYourney: string;
+  endYourney: Date;
   @Prop({
     index: true,
   })
