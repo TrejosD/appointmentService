@@ -109,18 +109,23 @@ export class AvailabilityService {
   // metodo crea una lista de fechas basado en hoy, los dias que le indiquemos adelante.
   //*aca vamos a crear solo los dias, de acuerdo a el horario seleccionado
   createDayList(today: Date, allowedDays : number[], daysToGenerate: number = 10 ): Date[] {
+    console.log('--*-*INICIO CREATE DATES-*----');
+    console.log(today);
     if(!allowedDays || allowedDays.length == 0 ) return [];
     const dateList: Date[] = [];
     const currentDate = new Date(today);
-    currentDate.setDate(currentDate.getDate() -1);
+    //*se comento, ya que creo no es necesario al mover el aumento de currentDate al final
+    // currentDate.setDate(currentDate.getDate() -1);
     while (dateList.length < daysToGenerate){
-      currentDate.setDate(currentDate.getDate() +1);
       const jsDay = currentDate.getDay();
       const mappedDay = jsDay === 0?7 : jsDay;
       if(allowedDays.includes(mappedDay)){
         dateList.push(new Date(currentDate));
       }
+      currentDate.setDate(currentDate.getDate() +1);
     }
+    console.log(dateList.length);
+    console.log(dateList);
     return dateList;
   }
   // metodo escuentra todos los espacios availability para un bussiness
