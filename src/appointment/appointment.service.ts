@@ -38,12 +38,15 @@ export class AppointmentService {
   async create(id: string, createAppointmentDto: CreateAppointmentDto) {
     //primero se crea la cita
     const newApp = await this.appointmentModel.create(createAppointmentDto);
+    console.log('--*-*-*-*CREATE -- IMPRESION -*-*');
+    console.log(newApp);
     const user = await this.authService.getUserById(createAppointmentDto.customerID);
     const bussUserId = await this.bussService.findUserIdByBuss(createAppointmentDto.bussinessID);
     if(bussUserId == null){
       throw new NotFoundException('UserId not found for business', createAppointmentDto.bussinessID);
     }
     const serviceName = await this.bussService.findProductByID(createAppointmentDto.productID);
+    console.log(serviceName?.name);
     if(serviceName!){
       console.log('Product not Found');
     }
@@ -54,6 +57,8 @@ export class AppointmentService {
         newApp,
         user!.fullName,createAppointmentDto.customerID,createAppointmentDto.productID, serviceName!.name, createAppointmentDto.slothID
       );
+      console.log('-*----- SPACEUPDATED--*-*-');
+      console.log(spaceUpdated);
       //3 si todo sale bien, se envia la notificacion.
       this.notificationService.sendPushNotificationToColecction(bussUserId!.userId.toString(), 'Nuevo Servicio', `Cita nueva para: ${serviceName!.name}`);
       return spaceUpdated;
