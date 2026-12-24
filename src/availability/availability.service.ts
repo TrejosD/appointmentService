@@ -62,9 +62,7 @@ export class AvailabilityService {
       const existDate = await this.findDatesAlreadyCreated(id, dayDate);
       // si la fecha actual no existe, la creamos
       if (!existDate){
-        const normalizeDate = new Date(dayDate);
-        normalizeDate.setUTCHours(0,0,0,0);
-        await this.createInfoToAvailabilityModel(id, normalizeDate);
+        await this.createInfoToAvailabilityModel(id, dayDate);
       }
     });
   }
