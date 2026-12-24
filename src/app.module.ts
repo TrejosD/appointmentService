@@ -3,7 +3,6 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { SeedModule } from './seed/seed.module';
 import { BussinessModule } from './bussiness/bussiness.module';
 import { AvailabilityModule } from './availability/availability.module';
 import { AppointmentModule } from './appointment/appointment.module';
@@ -26,7 +25,6 @@ import { HealthController } from './health/health.controller';
     MongooseModule.forRoot(process.env.MONGODB!, {
       dbName: 'appointmentService',
     }),
-    SeedModule,
     AvailabilityModule,
     AppointmentModule,
     AuthModule,
