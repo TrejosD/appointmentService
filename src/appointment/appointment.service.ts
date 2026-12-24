@@ -154,9 +154,8 @@ export class AppointmentService {
   // este metodo retorna todas las citas ACTIVAS de usuario
   async findOneByUserId(id: string) {
     try {
-      const app = await this.appointmentModel.find({ customerID: id });
-      const activeApp = app.filter((app) => app.status === 'active');
-      return activeApp;
+      const app = await this.appointmentModel.find({ customerID: id, status: 'active'}).sort({startTime: 1}).exec();
+      return app;
     } catch (error) {
       throw new NotFoundException(
         `Appointment with id: ${id} not found - Error: ${error}`,
