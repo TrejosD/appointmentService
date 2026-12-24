@@ -305,9 +305,6 @@ export class AvailabilityService {
         startTime,
         blocksNeeded,
       );
-      console.log('CONSUCUTIVE -- RESPONSE');
-      console.log(spaceTime);
-      //*cambiar por every
       spaceTime?.every((item) => {
         const startTime = new Date(appointment.startTime).getTime();
         item.isAvailable = false;
@@ -357,16 +354,11 @@ export class AvailabilityService {
     startTime: Date,
     blocksNeeded: number,
   ): SpaceTime[] | null {
-    console.log('----IMPRESION-*---');
-    console.log(agenda.length);
-    console.log(agenda);
     // encuentra el bloque inicial de acuerda a la hora de cita
     const startIndex = agenda.findIndex(
       (item) =>
         new Date(item.startTime).getTime() === new Date(startTime).getTime(),
     );
-    console.log('INDEX');
-    console.log(startIndex);
     // si el index es -1, no existe. null
     if (startIndex === -1) return null;
     // creo una lista nueva con los espacios necesarios para la cita
@@ -375,8 +367,6 @@ export class AvailabilityService {
     if (slots.length < blocksNeeded) {
       throw new ConflictException('Not enought space for service');
     }
-    console.log('SLOTS');
-    console.log(slots);
     const consecutive = slots.every((slot, index) => {
       // esto debe darnos BadRequest, cuando apartir de segun espacio No esta disponible.
       if (!slot.isAvailable && index !== 0) {
