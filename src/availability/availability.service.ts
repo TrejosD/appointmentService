@@ -416,16 +416,26 @@ export class AvailabilityService {
   updateYourneyRange(
   startTemplate: Date,
   endTemplate: Date,
+  startLunch: Date,
+  endLunch: Date,
   dayBase: Date,
-): { startYourneyTime: Date; endYourneyTime: Date } {
+): { startYourneyTime: Date; endYourneyTime: Date, breakStartTime: Date, breakEndTime: Date } {
   // 1. Asignamos el día base a ambas horas (usando tu método corregido)
   const startYourneyTime = this.updateDayDate(startTemplate, dayBase);
   const endYourneyTime = this.updateDayDate(endTemplate, dayBase);
+  const breakStartTime = this.updateDayDate(startLunch, dayBase);
+  const breakEndTime = this.updateDayDate(endLunch, dayBase);
   // 2. Si la hora de fin es menor o igual a la de inicio, significa que cruza medianoche
   if (endYourneyTime <= startYourneyTime) {
     endYourneyTime.setUTCDate(endYourneyTime.getUTCDate() + 1);
   }
-  return { startYourneyTime, endYourneyTime };
+  if(breakStartTime <= startYourneyTime ){
+    breakStartTime.setUTCDate(breakStartTime.getUTCDate() + 1);
+  }
+  if(breakEndTime <= startYourneyTime ){
+    breakEndTime.setUTCDate(breakEndTime.getUTCDate() + 1);
+  }
+  return { startYourneyTime, endYourneyTime, breakStartTime, breakEndTime };
 }
 
   // con este metodo creo los sloths vacios basado en el horario del bussiness
@@ -453,16 +463,14 @@ export class AvailabilityService {
       breakLabel?: string;
     }[] = [];
     //*aca tomamos los tiempos de schedule y les cambiamos la fecha
-    const {startYourneyTime, endYourneyTime } =  this.updateYourneyRange(startYourney, endYourney, today); 
-    const breakStart = this.updateDayDate(breakTime, today);
-    const breakEndTime = this.updateDayDate(breakEnd, today);
-    const deadTime = this.getMinutesSustractionByDates(breakStart, breakEndTime);
+    const {startYourneyTime, endYourneyTime, breakStartTime, breakEndTime } =  this.updateYourneyRange(startYourney, endYourney, breakTime, breakEnd, today); 
+    const deadTime = this.getMinutesSustractionByDates(breakStartTime, breakEndTime);
     // interar en bloques de tiempo segun timeSpace minutos
     while (startYourneyTime < endYourneyTime) {
       const blockStart = new Date(startYourneyTime);
       const blockEnds = new Date(startYourneyTime);
       //* ese metodo crea los sloths necesarios para lunch
-      if(blockStart.getTime() === breakStart.getTime() ){
+      if(blockStart.getTime() === breakStartTime.getTime() ){
         const slothNeeded = deadTime / timeSpace;
       const lunchSloths = this.createLunchTimeSpace(blockStart,deadTime,blockEnds,slothNeeded);
       startYourneyTime.setMinutes(startYourneyTime.getMinutes() + deadTime);
