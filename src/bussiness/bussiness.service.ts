@@ -34,7 +34,6 @@ export class BussinessService {
   async create(createBussinessDto: CreateBussinessDto) {
     try {
       const bussiness = await this.bussinessModel.create(createBussinessDto);
-      console.log('--*----BUSINESS CREADO-*-*-');
       this.availabilityService.populateEmptyAgendas(bussiness.id);
       return bussiness;
     } catch (error) {

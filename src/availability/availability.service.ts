@@ -23,7 +23,6 @@ import {
   BussinessDocument,
 } from 'src/bussiness/entities/bussiness.entity';
 import { AppointmentInfo } from './entities/appointment_info.entity';
-import { log, time } from 'console';
 
 @Injectable()
 export class AvailabilityService {
@@ -53,12 +52,9 @@ export class AvailabilityService {
   }
   // este metodo crea los dias necesarios de agenda, desde hoy a 14 dias
   async populateEmptyAgendas(id: string) {
-    console.log('*--*---INICIO POPULATE--*---');
     //* este id es un bussId.
     const buss = await this.bussinessService.findOneById(id);
     const dates = this.createDayList(new Date(), buss!.schedule.days);
-    console.log('-*-*DATES-*-*');
-    console.log(dates);
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     dates.every(async (dayDate) => {
       // revisamos si la fecha "dayDate" actual existe
@@ -80,7 +76,6 @@ export class AvailabilityService {
   }
   // este metodo crea un dia de availability sloths vacios, para un bussines, en la fecha indicada.
   async createInfoToAvailabilityModel(id: string, dayDate: Date) {
-    console.log('-*-*--*-*INICIO INFO AVAILABILITY--*-*-');
     const buss = await this.bussinessService.findOneById(id);
     if (buss != null) {
       const schedule = buss?.schedule;
@@ -415,14 +410,23 @@ export class AvailabilityService {
   }
 
   updateDayDate(time: Date, today: Date){
-    console.log('--*-*-DATE TRANSFORM-*----');
-    const newDate = new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate(), time.getUTCHours(), time.getUTCMinutes()));
-    console.log(newDate);
-    return newDate;
+    return new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate(), time.getUTCHours(), time.getUTCMinutes()));
   }
-  updateEndYourneyDate(time: Date, today: Date){
-    return new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate() + 1 , time.getUTCHours(), time.getUTCMinutes()));
+  
+  updateYourneyRange(
+  startTemplate: Date,
+  endTemplate: Date,
+  dayBase: Date,
+): { startYourneyTime: Date; endYourneyTime: Date } {
+  // 1. Asignamos el día base a ambas horas (usando tu método corregido)
+  const startYourneyTime = this.updateDayDate(startTemplate, dayBase);
+  const endYourneyTime = this.updateDayDate(endTemplate, dayBase);
+  // 2. Si la hora de fin es menor o igual a la de inicio, significa que cruza medianoche
+  if (endYourneyTime <= startYourneyTime) {
+    endYourneyTime.setUTCDate(endYourneyTime.getUTCDate() + 1);
   }
+  return { startYourneyTime, endYourneyTime };
+}
 
   // con este metodo creo los sloths vacios basado en el horario del bussiness
   //*la fecha del dia es necesaria para tambien buscar los sloths por su fecha del dia.
@@ -448,27 +452,15 @@ export class AvailabilityService {
       reservationID?: string;
       breakLabel?: string;
     }[] = [];
-    let endYourneyTime = new Date();
-    if(startYourney.getUTCDate() !== endYourney.getUTCDate()){
-      endYourneyTime = this.updateEndYourneyDate(endYourney, today);
-    }else{
-      endYourneyTime = this.updateDayDate(endYourney, today);
-    }
-    console.log('---*-*-*-*INICIO CREANDO SLOTH-*-*-');
-//*aca tomamos los tiempos de schedule y les cambiamos la fecha
-    const startYourneyTime = this.updateDayDate(startYourney, today);
-    // const endYourneyTime = this.updateDayDate(endYourney, today);
+    //*aca tomamos los tiempos de schedule y les cambiamos la fecha
+    const {startYourneyTime, endYourneyTime } =  this.updateYourneyRange(startYourney, endYourney, today); 
     const breakStart = this.updateDayDate(breakTime, today);
     const breakEndTime = this.updateDayDate(breakEnd, today);
     const deadTime = this.getMinutesSustractionByDates(breakStart, breakEndTime);
     // interar en bloques de tiempo segun timeSpace minutos
     while (startYourneyTime < endYourneyTime) {
-      console.log('---**-*-*IMPRESSION INCIO WHILE--*-*');
-      console.log(startYourneyTime);
       const blockStart = new Date(startYourneyTime);
       const blockEnds = new Date(startYourneyTime);
-      console.log(blockStart);
-      console.log(blockEnds);
       //* ese metodo crea los sloths necesarios para lunch
       if(blockStart.getTime() === breakStart.getTime() ){
         const slothNeeded = deadTime / timeSpace;
@@ -489,11 +481,7 @@ export class AvailabilityService {
     }
       // pasar al siguiente bloque
       startYourneyTime.setMinutes(startYourneyTime.getMinutes() + timeSpace);
-      console.log('*--*-*-*START YOURNEY + MINUTES');
-      console.log(startYourney);
     }
-    console.log('---*-*-IMPRESION AGENDA-*-*-');
-    console.log(dayAgenda);
     return dayAgenda;
   }
 
