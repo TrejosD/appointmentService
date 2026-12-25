@@ -53,9 +53,12 @@ export class AvailabilityService {
   }
   // este metodo crea los dias necesarios de agenda, desde hoy a 14 dias
   async populateEmptyAgendas(id: string) {
+    console.log('*--*---INICIO POPULATE--*---');
     //* este id es un bussId.
     const buss = await this.bussinessService.findOneById(id);
     const dates = this.createDayList(new Date(), buss!.schedule.days);
+    console.log('-*-*DATES-*-*');
+    console.log(dates);
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     dates.every(async (dayDate) => {
       // revisamos si la fecha "dayDate" actual existe
@@ -77,6 +80,7 @@ export class AvailabilityService {
   }
   // este metodo crea un dia de availability sloths vacios, para un bussines, en la fecha indicada.
   async createInfoToAvailabilityModel(id: string, dayDate: Date) {
+    console.log('-*-*--*-*INICIO INFO AVAILABILITY--*-*-');
     const buss = await this.bussinessService.findOneById(id);
     if (buss != null) {
       const schedule = buss?.schedule;
@@ -411,7 +415,9 @@ export class AvailabilityService {
   }
 
   updateDayDate(time: Date, today: Date){
+    console.log('--*-*-DATE TRANSFORM-*----');
     const newDate = new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate(), time.getUTCHours(), time.getUTCMinutes()));
+    console.log(newDate);
     return newDate;
   }
 
@@ -439,6 +445,7 @@ export class AvailabilityService {
       reservationID?: string;
       breakLabel?: string;
     }[] = [];
+    console.log('---*-*-*-*INICIO CREANDO SLOTH-*-*-');
 //*aca tomamos los tiempos de schedule y les cambiamos la fecha
     const startYourneyTime = this.updateDayDate(startYourney, today);
     const endYourneyTime = this.updateDayDate(endYourney, today);
