@@ -420,6 +420,9 @@ export class AvailabilityService {
     console.log(newDate);
     return newDate;
   }
+  updateEndYourneyDate(time: Date, today: Date){
+    return new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate() + 1 , time.getUTCHours(), time.getUTCMinutes()));
+  }
 
   // con este metodo creo los sloths vacios basado en el horario del bussiness
   //*la fecha del dia es necesaria para tambien buscar los sloths por su fecha del dia.
@@ -445,10 +448,16 @@ export class AvailabilityService {
       reservationID?: string;
       breakLabel?: string;
     }[] = [];
+    let endYourneyTime = new Date();
+    if(startYourney.getUTCDate() !== endYourney.getUTCDate()){
+      endYourneyTime = this.updateEndYourneyDate(endYourney, today);
+    }else{
+      endYourneyTime = this.updateDayDate(endYourney, today);
+    }
     console.log('---*-*-*-*INICIO CREANDO SLOTH-*-*-');
 //*aca tomamos los tiempos de schedule y les cambiamos la fecha
     const startYourneyTime = this.updateDayDate(startYourney, today);
-    const endYourneyTime = this.updateDayDate(endYourney, today);
+    // const endYourneyTime = this.updateDayDate(endYourney, today);
     const breakStart = this.updateDayDate(breakTime, today);
     const breakEndTime = this.updateDayDate(breakEnd, today);
     const deadTime = this.getMinutesSustractionByDates(breakStart, breakEndTime);
