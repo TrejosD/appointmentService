@@ -447,8 +447,12 @@ export class AvailabilityService {
     const deadTime = this.getMinutesSustractionByDates(breakStart, breakEndTime);
     // interar en bloques de tiempo segun timeSpace minutos
     while (startYourneyTime < endYourneyTime) {
+      console.log('---**-*-*IMPRESSION INCIO WHILE--*-*');
+      console.log(startYourneyTime);
       const blockStart = new Date(startYourneyTime);
       const blockEnds = new Date(startYourneyTime);
+      console.log(blockStart);
+      console.log(blockEnds);
       //* ese metodo crea los sloths necesarios para lunch
       if(blockStart.getTime() === breakStart.getTime() ){
         const slothNeeded = deadTime / timeSpace;
@@ -469,7 +473,11 @@ export class AvailabilityService {
     }
       // pasar al siguiente bloque
       startYourneyTime.setMinutes(startYourneyTime.getMinutes() + timeSpace);
+      console.log('*--*-*-*START YOURNEY + MINUTES');
+      console.log(startYourney);
     }
+    console.log('---*-*-IMPRESION AGENDA-*-*-');
+    console.log(dayAgenda);
     return dayAgenda;
   }
 
