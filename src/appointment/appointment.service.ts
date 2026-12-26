@@ -75,10 +75,7 @@ export class AppointmentService {
   }
 
   getTime = (date: Date):string =>{
-    console.log('-*-*-*SLOTH GET TIME-*-*');
-    const parse = date.toISOString().slice(11,16);
-    console.log(parse);
-    return parse;
+    return date.toISOString().slice(11,16);
   }
 
   formatTime = (time: string):string => {
@@ -93,13 +90,7 @@ export class AppointmentService {
       throw new NotFoundException('availability no encontrado');
     }
     const slot = ava.slots.find((slot) => {
-      console.log('-*-*-FIND SLOTH');
-      console.log(slot.startTime);
-      console.log(createByBuss.startTime);
-      
       return this.getTime(new Date(slot.startTime)) === this.formatTime(createByBuss.startTime)});
-      console.log('--*-*SLOT-*-*');
-      console.log(slot);
     if(!slot){
       throw new NotFoundException('Sloth no encontrado');
     }

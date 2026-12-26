@@ -149,10 +149,8 @@ export class AvailabilityService {
 
   //metodo busca el availability de un buss para un unico dia.
   async findAvaByBussNDate(id: string, date: string){
-    console.log('INICIO BUSQUEDA DE AVA');
       const avaList = await this.availabilityModel.find({bussinessID: id});
     const ava = avaList.find((ava) => this.getDayMonth(new Date(ava.dayDate)) === this.getDayMonth(new Date(date)));
-    console.log(ava);
     return ava;
   }
   
