@@ -146,11 +146,6 @@ export class AvailabilityService {
     const month = String(date.getMonth()+1).padStart(2,'0');
     return `${day}-${month}`;
   };
-//metodo da formato a la fecha
-  formatDate = (date: string):string => {
-    const [day, month] = date.split('-');
-    return `${day.padStart(2, '0')}-${month.padStart(2, '0')}`;
-  }
 
   //metodo busca el availability de un buss para un unico dia.
   async findAvaByBussNDate(id: string, date: string){

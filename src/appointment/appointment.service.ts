@@ -90,6 +90,10 @@ export class AppointmentService {
       throw new NotFoundException('availability no encontrado');
     }
     const slot = ava.slots.find((slot) => {
+      console.log('-*-*-FIND SLOTH');
+      console.log(slot.startTime);
+      console.log(createByBuss.startTime);
+      
       return this.getTime(new Date(slot.startTime)) === this.formatTime(createByBuss.startTime)});
       console.log('--*-*SLOT-*-*');
       console.log(slot);
