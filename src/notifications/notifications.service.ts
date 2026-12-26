@@ -186,6 +186,7 @@ export class NotificationsService implements OnModuleInit {
     title: string,
     body: string,
   ) {
+    //*nuevo servicio
     //buscamos los dispositivos del user
     const userDevice = await this.userDeviceModel.findOne({userId});
     if(!userDevice || !userDevice.pushToken.length) return;
@@ -193,6 +194,9 @@ export class NotificationsService implements OnModuleInit {
     //creamos el mensaje para FCM
     const message = {
       notification: { title, body },
+      data:{
+        type:'new_service'
+      },
       tokens: tokens,
     };
     try {
