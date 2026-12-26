@@ -75,7 +75,10 @@ export class AppointmentService {
   }
 
   getTime = (date: Date):string =>{
-    return date.toISOString().slice(11,16);
+    console.log('-*-*-*SLOTH GET TIME-*-*');
+    const parse = date.toISOString().slice(11,16);
+    console.log(parse);
+    return parse;
   }
 
   formatTime = (time: string):string => {
