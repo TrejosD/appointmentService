@@ -44,7 +44,7 @@ export class AppointmentService {
       throw new NotFoundException('UserId not found for business', createAppointmentDto.bussinessID);
     }
     const serviceName = await this.bussService.findProductByID(createAppointmentDto.bussinessID,createAppointmentDto.productID);
-    if(serviceName!){
+    if(serviceName == null){
       console.log('Product not Found');
     }
     try {
@@ -193,14 +193,13 @@ export class AppointmentService {
 
   async inActiveEndedAppointments(){
     //margen de tiempo 15 minutos despues de la cita.
-    const cutoffTime = new Date(Date.now() - 20*60*1000);
+    const cutoffTime = new Date(Date.now() - 15*60*1000);
     const appsToInActive =  await this.appointmentModel.find({
       status: 'active',
       startTime : {$lt: cutoffTime},
     }).lean();
     if(appsToInActive.length === 0) return;
     const ids = appsToInActive.map((app)=> app._id);
-
     await this.appointmentModel.updateMany({_id: {$in: ids}}, {$set: {status: 'inActive'}},);
     //todo el slothId, puedo obtener el serviceName
     const results = await Promise.allSettled(appsToInActive.map((app)=>
