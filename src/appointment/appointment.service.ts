@@ -91,6 +91,8 @@ export class AppointmentService {
     }
     const slot = ava.slots.find((slot) => {
       return this.getTime(new Date(slot.startTime)) === this.formatTime(createByBuss.startTime)});
+      console.log('--*-*SLOT-*-*');
+      console.log(slot);
     if(!slot){
       throw new NotFoundException('Sloth no encontrado');
     }
