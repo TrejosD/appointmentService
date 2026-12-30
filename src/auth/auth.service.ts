@@ -1,6 +1,10 @@
-import { BadRequestException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { MongoServerError } from 'mongodb';
 import { JwtService } from '@nestjs/jwt';
 import { isDuplicatedKeyError } from './interfaces';
 import { Model } from 'mongoose';
@@ -37,21 +41,27 @@ export class AuthService {
         token: this.getJwToken({ id: user.id }),
       };
     } catch (error: unknown) {
-      if(isDuplicatedKeyError(error)){
-        throw new BadRequestException(`Mail already exist ${createUserDto.email}`);
+      if (isDuplicatedKeyError(error)) {
+        throw new BadRequestException(
+          `Mail already exist ${createUserDto.email}`,
+        );
       }
-      throw new InternalServerErrorException('Error inesperado al crear el usuario');
+      throw new InternalServerErrorException(
+        'Error inesperado al crear el usuario',
+      );
     }
   }
+  //todo CHECK
   // metodo revisa si el usuario esta autenticado, y entrega un nuevo token
-  checkStatus(user: User) {
-    const { _id, password, email, fullName, roles } = user;
+  async checkStatus(user: User) {
+    const { password, email, fullName, roles } = user;
+    const dbUser = await this.userModel.findOne({ email: email });
     return {
-      _id,
+      id: dbUser!._id,
       fullName,
       email,
       password,
-      token: this.getJwToken({ id: user._id.toHexString() }),
+      token: this.getJwToken({ id: dbUser!._id.toHexString() }),
       roles,
     };
   }

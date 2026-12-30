@@ -16,7 +16,10 @@ import { Model, Connection, isValidObjectId } from 'mongoose';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { BussinessService } from 'src/bussiness/bussiness.service';
 import { Appointment } from 'src/appointment/entities/appointment.entity';
-import { SpaceTime, SpaceTimeDocument } from 'src/bussiness/entities/space_time.entity';
+import {
+  SpaceTime,
+  SpaceTimeDocument,
+} from 'src/bussiness/entities/space_time.entity';
 import { AppointmentService } from 'src/appointment/appointment.service';
 import {
   Bussiness,
@@ -41,7 +44,6 @@ export class AvailabilityService {
     private readonly connection: Connection,
   ) {}
 
-
   // este metodo deberia crear un dia de espacios disponibles para citas
   async create(createAvailabilityDto: CreateAvailabilityDto) {
     const newAva = await this.createInfoToAvailabilityModel(
@@ -60,14 +62,18 @@ export class AvailabilityService {
       // revisamos si la fecha "dayDate" actual existe
       const existDate = await this.findDatesAlreadyCreated(id, dayDate);
       // si la fecha actual no existe, la creamos
-      if (!existDate){
+      if (!existDate) {
         await this.createInfoToAvailabilityModel(id, dayDate);
       }
     });
   }
   // metodo revisa los espacios de agenda creados actualmente
   async findDatesAlreadyCreated(id: string, dayDate: Date): Promise<boolean> {
-    const avas = await this.availabilityModel.find({bussinessID: id}).select('dayDate').lean().exec();
+    const avas = await this.availabilityModel
+      .find({ bussinessID: id })
+      .select('dayDate')
+      .lean()
+      .exec();
     return avas.some((ava) => {
       const avaDate = this.cleanDate(ava.dayDate);
       const dateToCompare = this.cleanDate(dayDate);
@@ -84,7 +90,7 @@ export class AvailabilityService {
         schedule.startYourney,
         schedule.endYourney,
         buss.defaultAppointmentTime,
-        schedule.lunch.breakLabel,
+        // schedule.lunch.breakLabel,
         schedule.lunch.startBreak,
         schedule.lunch.endBreak,
       );
@@ -105,55 +111,66 @@ export class AvailabilityService {
   }
   // metodo crea una lista de fechas basado en hoy, los dias que le indiquemos adelante.
   //*aca vamos a crear solo los dias, de acuerdo a el horario seleccionado
-  createDayList(today: Date, allowedDays : number[], daysToGenerate: number = 10 ): Date[] {
-    if(!allowedDays || allowedDays.length == 0 ) return [];
+  createDayList(
+    today: Date,
+    allowedDays: number[],
+    daysToGenerate: number = 10,
+  ): Date[] {
+    if (!allowedDays || allowedDays.length == 0) return [];
     const dateList: Date[] = [];
     const currentDate = new Date(today);
     //*se comento, ya que creo no es necesario al mover el aumento de currentDate al final
     // currentDate.setDate(currentDate.getDate() -1);
-    while (dateList.length < daysToGenerate){
+    while (dateList.length < daysToGenerate) {
       const jsDay = currentDate.getDay();
-      const mappedDay = jsDay === 0?7 : jsDay;
-      if(allowedDays.includes(mappedDay)){
+      const mappedDay = jsDay === 0 ? 7 : jsDay;
+      if (allowedDays.includes(mappedDay)) {
         dateList.push(new Date(currentDate));
       }
-      currentDate.setDate(currentDate.getDate() +1);
+      currentDate.setDate(currentDate.getDate() + 1);
     }
     return dateList;
   }
   // metodo escuentra todos los espacios availability para un bussiness
   async findAvaByBussID(id: string, fromDate?: string) {
     const startOfDay = fromDate
-    ? new Date(`${fromDate}T00:00:00.000Z`) 
-    : new Date( new Date().setUTCHours(0,0,0,0));
-    
-    try{
+      ? new Date(`${fromDate}T00:00:00.000Z`)
+      : new Date(new Date().setUTCHours(0, 0, 0, 0));
+
+    try {
       const allAvas = await this.availabilityModel
         .find({
           bussinessID: id,
           status: 'active',
-          dayDate: {$gte: startOfDay}
+          dayDate: { $gte: startOfDay },
         })
-        .sort({ dayDate: 1 }).exec();
+        .sort({ dayDate: 1 })
+        .exec();
       return allAvas;
-    }catch(e){
-      throw new NotFoundException(`Availability error`);
+    } catch (e) {
+      if (e instanceof Error) {
+        throw new NotFoundException(`Availability error`, e);
+      }
     }
   }
 
-  getDayMonth = (date: Date): string => { 
+  getDayMonth = (date: Date): string => {
     const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth()+1).padStart(2,'0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
     return `${day}-${month}`;
   };
 
   //metodo busca el availability de un buss para un unico dia.
-  async findAvaByBussNDate(id: string, date: string){
-      const avaList = await this.availabilityModel.find({bussinessID: id});
-    const ava = avaList.find((ava) => this.getDayMonth(new Date(ava.dayDate)) === this.getDayMonth(new Date(date)));
+  async findAvaByBussNDate(id: string, date: string) {
+    const avaList = await this.availabilityModel.find({ bussinessID: id });
+    const ava = avaList.find(
+      (ava) =>
+        this.getDayMonth(new Date(ava.dayDate)) ===
+        this.getDayMonth(new Date(date)),
+    );
     return ava;
   }
-  
+
   // metodo retorna todos los espacios availability
   async findAll() {
     const ava = await this.availabilityModel.find({});
@@ -171,7 +188,9 @@ export class AvailabilityService {
       }
       return ava;
     } catch (error) {
-      throw new NotFoundException(`Availability not found`);
+      if (error instanceof Error) {
+        throw new NotFoundException(`Availability not found`, error);
+      }
     }
   }
 
@@ -184,7 +203,12 @@ export class AvailabilityService {
         return ava;
       }
     } catch (error) {
-      throw new BadRequestException('Find Ava by sloth id. Didnt success');
+      if (error instanceof Error) {
+        throw new BadRequestException(
+          'Find Ava by sloth id. Didnt success',
+          error,
+        );
+      }
     }
   }
 
@@ -238,26 +262,44 @@ export class AvailabilityService {
     }
   }
   //metodo elimina todos los availabilities inactivos
-  async deleteInActiveAvailabilities(){
-    const result = await this.availabilityModel.deleteMany({status: 'inActive'});
+  async deleteInActiveAvailabilities() {
+    const result = await this.availabilityModel.deleteMany({
+      status: 'inActive',
+    });
     return {
       deleted: result.deletedCount,
-    }
+    };
   }
 
   /*
   1- reviso si necesito mas de un sloth.
   2- si solo necesito 1 busco el sloth necesario y edito, 
   3- si necesito mas de un sloth, busco el siguiente y debo editar los necesarios.
-   */ 
+   */
   // metodo actualiza un espacio de agenda para cita
-  async updateAppointment(id: string, appointment: Appointment, fullName: string, userId: string, productId: string, serviceName: string, slothId: string) {
+  async updateAppointment(
+    id: string,
+    appointment: Appointment,
+    fullName: string,
+    userId: string,
+    productId: string,
+    serviceName: string,
+  ) {
     //* el AppointmentDto, tiene el slothId.
     //todo, puedo buscar el producto por id, redusco la necesidan de datos, y DB funciona mas rapido
-    const product = await this.bussinessService.findProductByID( appointment.bussinessID,
+    const product = await this.bussinessService.findProductByID(
+      appointment.bussinessID,
       appointment.productID,
     );
-    const newApp = await this.updateAgendaSpace(appointment, product!.time, id, fullName, userId, productId, serviceName, slothId);
+    const newApp = await this.updateAgendaSpace(
+      appointment,
+      product!.time,
+      id,
+      fullName,
+      userId,
+      productId,
+      serviceName,
+    );
     return newApp;
   }
   // metodo elimina un espacio de availability.
@@ -271,7 +313,15 @@ export class AvailabilityService {
     return `Removed - true`;
   }
   // metodo selecciona el espacios availability y lo convierte en un appointment. Tomando los espacios necesarios de acuerdo al tiempo.
-  async updateAgendaSpace(appointment: Appointment, time: number, id: string, fullName: string, userId: string, productId: string, serviceName: string, slothID: string) {
+  async updateAgendaSpace(
+    appointment: Appointment,
+    time: number,
+    id: string,
+    fullName: string,
+    userId: string,
+    productId: string,
+    serviceName: string,
+  ) {
     const session = await this.connection.startSession();
     session.startTransaction();
     try {
@@ -303,7 +353,7 @@ export class AvailabilityService {
         item.isAvailable = false;
         item.endTime = new Date(startTime + neededTime * 60000);
         item.reservationId = appointment._id.toString();
-        item.reservationInfo = {fullName, userId, productId, serviceName}
+        item.reservationInfo = { fullName, userId, productId, serviceName };
       });
       ava.markModified('slots');
       await ava?.save({ session });
@@ -332,12 +382,12 @@ export class AvailabilityService {
     }
   }
   //*con este metodo, obtengo el espacio de cita que se va a agendar.
-  async getSlothById(slothId: string){
+  async getSlothById(slothId: string) {
     try {
-      return this.spaceTimeModel.findOne({'slots._id': slothId});
+      return this.spaceTimeModel.findOne({ 'slots._id': slothId });
     } catch (error) {
-      if(error instanceof Error){
-        throw new NotFoundException('Space Time not found',error);
+      if (error instanceof Error) {
+        throw new NotFoundException('Space Time not found', error);
       }
     }
   }
@@ -355,7 +405,10 @@ export class AvailabilityService {
     // si el index es -1, no existe. null
     if (startIndex === -1) return null;
     // creo una lista nueva con los espacios necesarios para la cita
-    const slots = agenda.slice(startIndex, startIndex + Math.ceil(blocksNeeded));
+    const slots = agenda.slice(
+      startIndex,
+      startIndex + Math.ceil(blocksNeeded),
+    );
     // si no tenemos los espacios necesarios. null
     if (slots.length < blocksNeeded) {
       throw new ConflictException('Not enought space for service');
@@ -381,7 +434,7 @@ export class AvailabilityService {
     return consecutive ? slots : null;
   }
 
-  getMinutesSustractionByDates(start: Date, end: Date){
+  getMinutesSustractionByDates(start: Date, end: Date) {
     const numberStart = start.getTime();
     const numberEnd = end.getTime();
     const diff = Math.abs(numberEnd - numberStart);
@@ -390,48 +443,61 @@ export class AvailabilityService {
   }
 
   //se inActiva cada Availability, pasadas 24hrs de su dia.
-  async inActiveEndedAvailabilities(){
-    const cutoffTime = new Date(Date.now() -24 * 60 * 60 * 1000);
-      const avas = await this.availabilityModel.updateMany(
-        {
-          status: 'active',
-          dayDate: {$lte: cutoffTime},
-        },
-        {
-          $set: {status: 'inActive'},
-        }
-      );
-      return avas;
+  async inActiveEndedAvailabilities() {
+    const cutoffTime = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const avas = await this.availabilityModel.updateMany(
+      {
+        status: 'active',
+        dayDate: { $lte: cutoffTime },
+      },
+      {
+        $set: { status: 'inActive' },
+      },
+    );
+    return avas;
   }
 
-  updateDayDate(time: Date, today: Date){
-    return new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate(), time.getUTCHours(), time.getUTCMinutes()));
+  updateDayDate(time: Date, today: Date) {
+    return new Date(
+      Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate(),
+        time.getUTCHours(),
+        time.getUTCMinutes(),
+      ),
+    );
   }
-  
+
   updateYourneyRange(
-  startTemplate: Date,
-  endTemplate: Date,
-  startLunch: Date,
-  endLunch: Date,
-  dayBase: Date,
-): { startYourneyTime: Date; endYourneyTime: Date, breakStartTime: Date, breakEndTime: Date } {
-  // 1. Asignamos el día base a ambas horas (usando tu método corregido)
-  const startYourneyTime = this.updateDayDate(startTemplate, dayBase);
-  const endYourneyTime = this.updateDayDate(endTemplate, dayBase);
-  const breakStartTime = this.updateDayDate(startLunch, dayBase);
-  const breakEndTime = this.updateDayDate(endLunch, dayBase);
-  // 2. Si la hora de fin es menor o igual a la de inicio, significa que cruza medianoche
-  if (endYourneyTime <= startYourneyTime) {
-    endYourneyTime.setUTCDate(endYourneyTime.getUTCDate() + 1);
+    startTemplate: Date,
+    endTemplate: Date,
+    startLunch: Date,
+    endLunch: Date,
+    dayBase: Date,
+  ): {
+    startYourneyTime: Date;
+    endYourneyTime: Date;
+    breakStartTime: Date;
+    breakEndTime: Date;
+  } {
+    // 1. Asignamos el día base a ambas horas (usando tu método corregido)
+    const startYourneyTime = this.updateDayDate(startTemplate, dayBase);
+    const endYourneyTime = this.updateDayDate(endTemplate, dayBase);
+    const breakStartTime = this.updateDayDate(startLunch, dayBase);
+    const breakEndTime = this.updateDayDate(endLunch, dayBase);
+    // 2. Si la hora de fin es menor o igual a la de inicio, significa que cruza medianoche
+    if (endYourneyTime <= startYourneyTime) {
+      endYourneyTime.setUTCDate(endYourneyTime.getUTCDate() + 1);
+    }
+    if (breakStartTime <= startYourneyTime) {
+      breakStartTime.setUTCDate(breakStartTime.getUTCDate() + 1);
+    }
+    if (breakEndTime <= startYourneyTime) {
+      breakEndTime.setUTCDate(breakEndTime.getUTCDate() + 1);
+    }
+    return { startYourneyTime, endYourneyTime, breakStartTime, breakEndTime };
   }
-  if(breakStartTime <= startYourneyTime ){
-    breakStartTime.setUTCDate(breakStartTime.getUTCDate() + 1);
-  }
-  if(breakEndTime <= startYourneyTime ){
-    breakEndTime.setUTCDate(breakEndTime.getUTCDate() + 1);
-  }
-  return { startYourneyTime, endYourneyTime, breakStartTime, breakEndTime };
-}
 
   // con este metodo creo los sloths vacios basado en el horario del bussiness
   //*la fecha del dia es necesaria para tambien buscar los sloths por su fecha del dia.
@@ -440,7 +506,7 @@ export class AvailabilityService {
     startYourney: Date, //dato Date
     endYourney: Date, //dato Date no necesita parsear
     timeSpace: number = 30,
-    breakLabel: string = 'lunch',
+    // breakLabel: string = 'lunch',
     breakTime: Date,
     breakEnd: Date,
   ): {
@@ -458,37 +524,57 @@ export class AvailabilityService {
       breakLabel?: string;
     }[] = [];
     //*aca tomamos los tiempos de schedule y les cambiamos la fecha
-    const {startYourneyTime, endYourneyTime, breakStartTime, breakEndTime } =  this.updateYourneyRange(startYourney, endYourney, breakTime, breakEnd, today); 
-    const deadTime = this.getMinutesSustractionByDates(breakStartTime, breakEndTime);
+    const { startYourneyTime, endYourneyTime, breakStartTime, breakEndTime } =
+      this.updateYourneyRange(
+        startYourney,
+        endYourney,
+        breakTime,
+        breakEnd,
+        today,
+      );
+    const deadTime = this.getMinutesSustractionByDates(
+      breakStartTime,
+      breakEndTime,
+    );
     // interar en bloques de tiempo segun timeSpace minutos
     while (startYourneyTime < endYourneyTime) {
       const blockStart = new Date(startYourneyTime);
       const blockEnds = new Date(startYourneyTime);
       //* ese metodo crea los sloths necesarios para lunch
-      if(blockStart.getTime() === breakStartTime.getTime() ){
+      if (blockStart.getTime() === breakStartTime.getTime()) {
         const slothNeeded = deadTime / timeSpace;
-      const lunchSloths = this.createLunchTimeSpace(blockStart,deadTime,blockEnds,slothNeeded);
-      startYourneyTime.setMinutes(startYourneyTime.getMinutes() + deadTime);
-      dayAgenda.push(...lunchSloths);
-      //*esta resta se hace, xq se esta quebrando el ciclo de creacion de espacios. Y pasar al siguiente bloque, generaba un salto mas de timepo indebido 
-      startYourneyTime.setMinutes(startYourneyTime.getMinutes() - timeSpace);
-      //*este metodo me genero que los sloths para el lunch no se crearan. del todo. Lo que de momento funciona genial. Espacio vacio para lunch
-    } else {
-      blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
-      dayAgenda.push({
-        startTime: blockStart,
-        endTime: blockEnds,
-        isAvailable: true,
-        reservationID: undefined,
-      });
-    }
+        const lunchSloths = this.createLunchTimeSpace(
+          blockStart,
+          deadTime,
+          blockEnds,
+          slothNeeded,
+        );
+        startYourneyTime.setMinutes(startYourneyTime.getMinutes() + deadTime);
+        dayAgenda.push(...lunchSloths);
+        //*esta resta se hace, xq se esta quebrando el ciclo de creacion de espacios. Y pasar al siguiente bloque, generaba un salto mas de timepo indebido
+        startYourneyTime.setMinutes(startYourneyTime.getMinutes() - timeSpace);
+        //*este metodo me genero que los sloths para el lunch no se crearan. del todo. Lo que de momento funciona genial. Espacio vacio para lunch
+      } else {
+        blockEnds.setMinutes(blockEnds.getMinutes() + timeSpace);
+        dayAgenda.push({
+          startTime: blockStart,
+          endTime: blockEnds,
+          isAvailable: true,
+          reservationID: undefined,
+        });
+      }
       // pasar al siguiente bloque
       startYourneyTime.setMinutes(startYourneyTime.getMinutes() + timeSpace);
     }
     return dayAgenda;
   }
 
-  createLunchTimeSpace( startTime: Date, deadTime: number, blockEnds: Date, slothsNeeded: number){
+  createLunchTimeSpace(
+    startTime: Date,
+    deadTime: number,
+    blockEnds: Date,
+    slothsNeeded: number,
+  ) {
     let space: number = 1;
     const dayAgenda: {
       startTime: Date;
@@ -497,13 +583,13 @@ export class AvailabilityService {
       reservationID?: string;
       breakLabel?: string;
     }[] = [];
-    while(space >= slothsNeeded){
+    while (space >= slothsNeeded) {
       dayAgenda.push({
         startTime: startTime,
         endTime: blockEnds,
         isAvailable: false,
         reservationID: undefined,
-        breakLabel: 'lunch'
+        breakLabel: 'lunch',
       });
       startTime.setMinutes(startTime.getMinutes() + deadTime);
       space++;
